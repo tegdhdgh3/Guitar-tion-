@@ -216,16 +216,19 @@ function trackChords(chromaFrames,bassFrames,step,duration,tempo,extended=null,c
  if(extended&&!classic)refineBoundaries(joined,extended,step,grid);
  return joined;
 }
+// Long analysis windows can still hear neighboring notes during rests.
+function activeCenter(samples,center,threshold){
+ let energy=0;
+ for(let j=center-128;j<center+128;j++)energy+=(samples[j]||0)**2;
+ return energy>=256*threshold**2;
+}
 function pitchAt(samples,center,sr){
  // Normalized autocorrelation on a decimated mono window; reject weakly periodic frames.
  const ds=2,rate=sr/ds,window=640,first=center-Math.floor(window*ds/2);
  const minLag=Math.max(5,Math.floor(rate/1200)),maxLag=Math.min(140,Math.ceil(rate/48));
  let energy=0,mean=0;for(let i=0;i<window;i++){const v=samples[first+i*ds]||0;mean+=v;energy+=v*v}
  mean/=window;if(Math.sqrt(energy/window)<.003)return null;
- // A long correlation window can still hear the previous note in a rest.
- let localEnergy=0;
- for(let j=center-128;j<center+128;j++)localEnergy+=(samples[j]||0)**2;
- if(localEnergy<256*.003**2)return null;
+ if(!activeCenter(samples,center,.003))return null;
  const corr=new Float64Array(maxLag+2);
  for(let lag=minLag;lag<=maxLag+1;lag++){let xy=0,xx=0,yy=0;for(let i=0;i<window-lag;i++){const a=(samples[first+i*ds]||0)-mean,b=(samples[first+(i+lag)*ds]||0)-mean;xy+=a*b;xx+=a*a;yy+=b*b}corr[lag]=xy/Math.sqrt(Math.max(1e-15,xx*yy))}
  let max=0;for(let j=minLag+1;j<=maxLag;j++)if(corr[j]>=corr[j-1]&&corr[j]>=corr[j+1])max=Math.max(max,corr[j]);
@@ -486,7 +489,10 @@ function analyze(samples,sr,mode,progress=()=>{},review=null){
    }
    const norm=sum(chrom);if(norm)for(let j=0;j<12;j++){chrom[j]/=norm;allHist[j]+=chrom[j]*Math.min(1,rms*12)}
   }
-  if(mode==="poly"){if(features.length===k)features.push(new Float32Array(533));pitchFrames.push(fundamentals(peaks,true))}
+  if(mode==="poly"){
+   if(features.length===k)features.push(new Float32Array(533));
+   pitchFrames.push(activeCenter(samples,center,.0015)?fundamentals(peaks,true):[]);
+  }
   if(mode==="mix"){
    if(extended)extended.push(peaks.length?spectrumNotes(mag,sr):new Float32Array(60));
    const tones=fundamentals(peaks);

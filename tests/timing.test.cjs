@@ -15,3 +15,11 @@ for(const [i,e] of notes.entries()){
  assert.ok(Math.abs(e.start-ref[i][0])<=.05);
  assert.ok(Math.abs(e.end-ref[i][1])<=.05);
 }
+
+// A future triad must not leak into the initial rest through the long FFT.
+const triad=new Float32Array(sr*2);
+for(let i=.24*sr;i<1.2*sr;i++)
+ for(const m of [53,57,60])triad[i]+=.15*Math.sin(2*Math.PI*i/sr*440*2**((m-69)/12));
+const poly=analyze(triad,sr,"poly");
+assert.ok(Math.abs(poly.events.find(e=>e.detected.length).start-.24)<=.05);
+assert.deepEqual(poly.events.find(e=>e.start<=.6&&e.end>.6).detected,[53,57,60]);
