@@ -1,0 +1,17 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {analyze}=require("../dist/analyzer");
+const sr=12000, samples=new Float32Array(sr*3);
+const ref=[[.21,.44,38],[.56,.77,55],[.89,1.15,57],[1.25,1.5,62],[1.65,1.85,65]];
+for(const [a,b,m] of ref){
+ for(let i=Math.round(a*sr);i<Math.round(b*sr);i++)
+  samples[i]=.2*Math.sin(2*Math.PI*440*2**((m-69)/12)*(i/sr-a));
+}
+const result=analyze(samples,sr,"melody");
+const notes=result.events.filter(e=>e.midi!==null);
+assert.deepEqual(notes.map(e=>e.midi),ref.map(r=>r[2]));
+assert.deepEqual(notes[0].pitches,[50]);
+for(const [i,e] of notes.entries()){
+ assert.ok(Math.abs(e.start-ref[i][0])<=.05);
+ assert.ok(Math.abs(e.end-ref[i][1])<=.05);
+}

@@ -197,6 +197,10 @@ function pitchAt(samples,center,sr){
  const minLag=Math.max(5,Math.floor(rate/1200)),maxLag=Math.min(140,Math.ceil(rate/48));
  let energy=0,mean=0;for(let i=0;i<window;i++){const v=samples[first+i*ds]||0;mean+=v;energy+=v*v}
  mean/=window;if(Math.sqrt(energy/window)<.003)return null;
+ // A long correlation window can still hear the previous note in a rest.
+ let localEnergy=0;
+ for(let j=center-128;j<center+128;j++)localEnergy+=(samples[j]||0)**2;
+ if(localEnergy<256*.003**2)return null;
  const corr=new Float64Array(maxLag+2);
  for(let lag=minLag;lag<=maxLag+1;lag++){let xy=0,xx=0,yy=0;for(let i=0;i<window-lag;i++){const a=(samples[first+i*ds]||0)-mean,b=(samples[first+(i+lag)*ds]||0)-mean;xy+=a*b;xx+=a*a;yy+=b*b}corr[lag]=xy/Math.sqrt(Math.max(1e-15,xx*yy))}
  let max=0;for(let j=minLag+1;j<=maxLag;j++)if(corr[j]>=corr[j-1]&&corr[j]>=corr[j+1])max=Math.max(max,corr[j]);
@@ -435,7 +439,7 @@ function sectionMap(samples,sr,chroma,step,tempo,key){
 function analyze(samples,sr,mode,progress=()=>{}){
  const classic=mode==="classic",extended=classic||mode==="extended"?[]:null;if(extended)mode="mix";
  const duration=samples.length/sr;if(duration<.5)throw new Error("El audio debe durar al menos medio segundo.");
- const n=mode==="mix"?8192:4096,hop=1024,step=hop/sr,fft=fftPlan(n),re=new Float64Array(n),im=new Float64Array(n),mag=new Float64Array(n/2),window=new Float64Array(n);
+ const n=mode==="mix"?8192:4096,hop=1024,step=hop/sr,pitchHop=mode==="melody"?256:hop,fft=fftPlan(n),re=new Float64Array(n),im=new Float64Array(n),mag=new Float64Array(n/2),window=new Float64Array(n);
  for(let j=0;j<n;j++)window[j]=.5-.5*Math.cos(2*Math.PI*j/(n-1));
  const count=Math.ceil(samples.length/hop)+1,chromaFrames=[],pitchFrames=[],allHist=new Float64Array(12),bassFrames=[],lowest=[],noteFrames=[],features=[];
  for(let k=0;k<count;k++){
@@ -472,7 +476,9 @@ function analyze(samples,sr,mode,progress=()=>{}){
    }
   }
   if(mode==="mix"){const lo=sum(low);if(lo>0)for(let j=0;j<12;j++)low[j]/=lo;}chromaFrames.push(chrom);bassFrames.push(low);
-  if(mode==="melody")pitchFrames.push(rms>.003?pitchAt(samples,center,sr):null);
+  // Keep the FFT at its original cadence. Sample pitch every 21 ms at 12 kHz.
+  if(mode==="melody")for(let pos=center;pos<center+hop&&pos<=Math.ceil(samples.length/pitchHop)*pitchHop;pos+=pitchHop)
+   pitchFrames.push(pitchAt(samples,pos,sr));
   if(k%30===0)progress(Math.round(8+78*k/count),"Analizando espectro y notas…");
  }
  progress(89,"Estimando tonalidad y pulso…");
@@ -487,14 +493,14 @@ function analyze(samples,sr,mode,progress=()=>{}){
  let events=mode==="poly"?polyEvents(pitchFrames,step,duration):[];
  if(mode==="melody"){
   for(let i=1;i<pitchFrames.length-1;i++)if(pitchFrames[i-1]?.midi===pitchFrames[i+1]?.midi&&pitchFrames[i]?.midi!==pitchFrames[i-1]?.midi)pitchFrames[i]=pitchFrames[i-1];
-  events=mergeRuns(pitchFrames,step,duration,"pitch");
+  events=mergeRuns(pitchFrames,pitchHop/sr,duration,"pitch");
   // Keep silence explicit; single-frame pitch flickers are not transcribed as notes.
-  events=events.map(e=>e.midi!==null&&e.end-e.start<step*1.5?{...e,midi:null}:e);
+  events=events.map(e=>e.midi!==null&&e.end-e.start<.08?{...e,midi:null}:e);
   const clean=[];for(const e of events){const prev=clean[clean.length-1];if(prev&&prev.midi===e.midi)prev.end=e.end;else clean.push({...e})}
   events=clean.map(e=>{let p=e.midi;if(p===null)return {...e,pitches:[]};while(p<40)p+=12;while(p>76)p-=12;return {...e,pitches:[p],adapted:p!==e.midi}});
  }
  progress(100,"Análisis listo");
- return {mode,classic,sections:mode==="mix"?sectionMap(samples,sr,chromaFrames,step,tempo,key):[],extended:!!extended,duration,tempo,meter,key,chords,events,frameSeconds:step};
+ return {mode,classic,sections:mode==="mix"?sectionMap(samples,sr,chromaFrames,step,tempo,key):[],extended:!!extended,duration,tempo,meter,key,chords,events,frameSeconds:pitchHop/sr};
 }
 function wavLayers(samples,sr,progress){
  const layers=separate(samples,sr,progress);
