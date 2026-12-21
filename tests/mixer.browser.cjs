@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://local
   await page.locator("#mixPlay").click();await page.locator("#backStudy").click();
   await page.locator("#studyView").waitFor({state:"visible"});
   await page.locator("#menuBtn").click();await page.locator("#settingsBtn").click();
-  assert.equal(await page.locator('input[data-panel="mixerPanel"]').count(),0);await page.locator('button[data-close="settingsDialog"]').click();assert.equal(await page.locator("#mixerPanel").isVisible(),true);
+  assert.equal(await page.locator('input[data-panel="mixerPanel"]').count(),0);await page.locator('button.primary-btn[data-close="settingsDialog"]').click();assert.equal(await page.locator("#mixerPanel").isVisible(),true);
   await page.locator("#menuBtn").click();await page.locator("#importBtn").click();await page.locator("#upload").setInputFiles(path.join(root,"sample-mix.wav"));
   await page.waitForFunction(()=>harmonyResult?.fullSong===true,null,{timeout:25000});
   await page.locator("#mixerScreen").waitFor({state:"visible",timeout:25000});await page.waitForFunction(()=>mixerState.tracks.length===4&&!analysisBusy);assert.equal(await page.locator(".mix-track").count(),4);
@@ -41,6 +41,6 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://local
   await page.waitForFunction(()=>document.querySelector("#saveStatus").textContent.includes("Guardado"));
   await page.reload();await page.waitForFunction(()=>mixerState.tracks.length===5 && analysis?.mode==="melody",null,{timeout:20000});
   assert.deepEqual(errors,[]);
-  console.log("Mobile browser flow: version 0.8.1, full-song auto harmony, separate mixer, actual imported stem, mute/solo/seek, independent transcript, restored study passed.");
+  console.log("Mobile browser flow: full-song auto harmony, separate mixer, actual imported stem, mute/solo/seek, independent transcript, restored study passed.");
  }finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
