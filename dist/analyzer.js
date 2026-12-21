@@ -129,7 +129,9 @@ function extendedCandidates(frames,step,center,predict,base,labels){
   for(let k=1;k<y.length;k++){
    const [suffix,tones]=labels[k-1],name=NOTE_NAMES[root]+suffix;
    const prob=Math.exp(y[k]-top)/total,old=base.find(c=>c.name===name);
-   const score=.85+.09*Math.log(prob+1e-7)+.05*(old?.score||0);
+   // Reinforce the top chroma template only when all three notes are audible.
+   const strong=labels===EXTENDED&&(suffix===""||suffix==="m")&&old?.coverage>.89&&old.relative>.12&&old===base[0];
+   const score=.85+.09*Math.log(prob+1e-7)+.05*(old?.score||0)+(strong ? .24 : 0);
    candidates.push({name,tones,root,score,coverage:prob,relative:prob});
   }
  }
