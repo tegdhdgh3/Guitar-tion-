@@ -25,6 +25,9 @@ function estimateKey(hist){
  return {...a,certainty:a.score>.65&&a.score-b.score>.12?"moderada":"baja",alternative:b.name};
 }
 function estimateTempo(samples,sr){
+ return tempoEstimates(samples,sr)?.pulse??null;
+}
+function tempoEstimates(samples,sr){
  const hop=Math.round(sr*.01),energy=[];let prev=0;
  for(let i=0;i<samples.length;i+=hop){let p=0;for(let j=i;j<Math.min(samples.length,i+hop);j++){const v=samples[j];p+=v*v}
  const en=Math.log1p(150*Math.sqrt(p/hop));energy.push(Math.max(0,en-prev));prev=en}
@@ -42,21 +45,40 @@ function estimateTempo(samples,sr){
  const total=vals.reduce((a,v)=>a+v*v,0);if(total<.01)return null;
  const ac=new Float64Array(115);for(let l=28;l<115;l++){let xy=0,xx=0,yy=0;for(let i=l;i<vals.length;i++){xy+=vals[i]*vals[i-l];xx+=vals[i]*vals[i];yy+=vals[i-l]*vals[i-l]}ac[l]=xy/Math.sqrt(Math.max(1e-10,xx*yy))}
  const peaks=[];for(let l=32;l<=109;l++){if(ac[l]>=ac[l-1]&&ac[l]>=ac[l+1]){let bpm=6000/l;let score=ac[l]+(bpm>=75&&bpm<=150?.065:0)+(2*l<115?ac[2*l]*.18:0);peaks.push({l,bpm,score,raw:ac[l]})}}
- peaks.sort((a,b)=>b.score-a.score);if(!peaks.length||peaks[0].raw<.12)return null;const p=peaks[0],l=p.l;
- const delta=.5*(ac[l-1]-ac[l+1])/Math.min(-.00000001,ac[l-1]-2*ac[l]+ac[l+1]);
- return {bpm:Math.round(6000/(l+clamp(delta,-.5,.5))),certainty:p.raw>.43?"moderada":"baja"};
+ // Use the original onset periodicity for harmonic segmentation. A meter
+ // hypothesis can change the perceived beat without moving any chord attacks.
+ function refine(p){
+  if(!p||p.raw<.12)return null;
+  const l=p.l,delta=.5*(ac[l-1]-ac[l+1])/Math.min(-.00000001,ac[l-1]-2*ac[l]+ac[l+1]);
+  return {bpm:Math.round(6000/(l+clamp(delta,-.5,.5))),certainty:p.raw>.43?"moderada":"baja"};
+ }
+ const best=()=>peaks.reduce((a,p)=>!a||p.score>a.score?p:a,null);
+ const grid=refine(best());
+ let envelope;
+ for(const p of peaks){
+  if(p.raw<0.35)continue;
+  envelope??=accentEnvelope(samples,sr);
+  if(meterFromAccents(envelope,p.bpm))p.score+=0.45;
+ }
+ return {grid,pulse:refine(best())};
 }
 // Approximate meter from recurring accents on an estimated beat grid.
 // Do not infer a time signature from BPM alone; leave ambiguous results unset.
 function estimateMeter(samples,sr,tempo){
  if(!tempo||tempo.certainty!=="moderada")return null;
- const beat=60/tempo.bpm,hop=Math.round(sr*.01),en=[],onsets=[];
+ return meterFromAccents(accentEnvelope(samples,sr),tempo.bpm);
+}
+function accentEnvelope(samples,sr){
+ const hop=Math.round(sr*.01),en=[],onsets=[];
  for(let i=0;i<samples.length;i+=hop){
   let p=0;for(let j=i;j<Math.min(samples.length,i+hop);j++)p+=samples[j]*samples[j];
   en.push(Math.sqrt(p/hop));
  }
  for(let i=0;i<en.length;i++)onsets.push(Math.max(0,en[i]-(en[i-3]||0)));
- const beatSamples=beat*100,search=Math.round(beatSamples),at=(t)=>{const k=Math.round(t);let peak=0;for(let j=k-6;j<=k+6;j++)peak=Math.max(peak,onsets[j]||0);return peak};
+ return onsets;
+}
+function meterFromAccents(onsets,bpm){
+ const beatSamples=60/bpm*100,search=Math.round(beatSamples),at=(t)=>{const k=Math.round(t);let peak=0;for(let j=k-6;j<=k+6;j++)peak=Math.max(peak,onsets[j]||0);return peak};
  let bestPhase=0,bestEnergy=-1;
  for(let phase=0;phase<search;phase+=2){let e=0;for(let t=phase;t<onsets.length;t+=beatSamples)e+=at(t);if(e>bestEnergy){bestEnergy=e;bestPhase=phase}}
  const accents=[];for(let t=bestPhase;t<onsets.length-7;t+=beatSamples)accents.push(at(t));
@@ -515,9 +537,9 @@ function analyze(samples,sr,mode,progress=()=>{},review=null){
   if(k%30===0)progress(Math.round(8+78*k/count),"Analizando espectro y notas…");
  }
  progress(89,"Estimando tonalidad y pulso…");
- const tempo=estimateTempo(samples,sr),meter=estimateMeter(samples,sr,tempo),key=estimateKey(Array.from(allHist)),chords=[];
+ const rhythm=tempoEstimates(samples,sr),tempo=rhythm?.pulse??null,meter=estimateMeter(samples,sr,tempo),key=estimateKey(Array.from(allHist)),chords=[];
  if(mode==="mix"){
-  chords.push(...trackChords(chromaFrames,bassFrames,step,duration,tempo,extended,classic,review));
+  chords.push(...trackChords(chromaFrames,bassFrames,step,duration,rhythm?.grid,extended,classic,review));
   annotateBass(chords,lowest,step);
   if(!extended)annotateNinths(chords,noteFrames,step);
   else for(const c of chords)if(c.tones.some(d=>d>11)){c.extensions=c.tones.filter(d=>d>11).map(d=>d%12);c.tones=c.tones.map(d=>d%12);c.ninth=c.extensions.includes(2)}

@@ -67,3 +67,6 @@ done
 ```
 
 No reutilizar estas muestras como evaluación final. El conversor trunca al final del archivo solo desfases de anotación ≤2 ms y elimina duplicados idénticos de cada lote.
+
+### Pulso y tonalidad · protocolo previo
+Comparar con 8952fde, error relativo de tempo ≤3 % sin equivalencia por octava y compás exacto, abstenciones como errores. Probar pulsos simples, subdivididos, swing y síncopas, 3/4 y 4/4, nueve compases por pieza sintética. Desarrollo en 68, 84, 100, 116, 132, 148 y 164 BPM. Confirmación en otros siete tempos con otra semilla y mayor variación temporal. No activar si se pierde precisión global en tempo o compás en alguno de los dos lotes o empeora la duración armónica de los controles previos. Ninguno de estos lotes aporta validación musical real. Medir también pasajes tonales con modulación y controles sin cambio, acierto local por tiempo y F1 de cambios con nueva tonalidad y tolerancia de 1 s.
