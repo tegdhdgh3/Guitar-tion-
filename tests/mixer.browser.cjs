@@ -45,6 +45,16 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://local
   await page.reload();
   await page.waitForFunction(()=>mixerState.tracks.length===5 && analysis?.mode==="melody",null,{timeout:20000});
   assert.equal(await page.evaluate(()=>harmonyResult.fullSong),true);
+  if(process.env.STEM_DIR){
+   await page.locator("#openMixerMain").click();
+   const stems=["other","bass","drums","vocals"];
+   for(const [i,name] of stems.entries()){
+    await page.locator("#stemUpload").setInputFiles(path.join(process.env.STEM_DIR,name+".wav"));
+    await page.waitForFunction(n=>mixerState.tracks.length===n,6+i);
+   }
+   assert.deepEqual(await page.evaluate(()=>mixerState.tracks.slice(5).map(t=>t.name)),stems);
+   assert.ok(await page.evaluate(()=>mixerState.tracks.slice(5).every(t=>t.scope==="full"&&t.offset===0)));
+  }
   assert.deepEqual(errors,[]);
   console.log("Mobile browser flow: full-song auto harmony, separate mixer, actual imported stem, mute/solo/seek, independent transcript, restored study passed.");
  }finally{await browser?.close();server.close()}
