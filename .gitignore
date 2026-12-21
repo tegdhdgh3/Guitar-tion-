@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.apk
+*.raw
+*.pt
+*.pth
+*.ckpt
+*.onnx
+datasets/
+corpus/
+downloads/
