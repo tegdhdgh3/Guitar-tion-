@@ -136,7 +136,29 @@ function extendedCandidates(frames,step,center,predict,base,labels){
  candidates.sort((a,b)=>b.score-a.score);
  return candidates[0].coverage<.09?base:candidates;
 }
-function trackChords(chromaFrames,bassFrames,step,duration,tempo,extended=null,classic=false){
+// Refine only existing changes. Compare note spectra on either side of the
+// proposed cut and leave weak changes on the original tempo grid.
+function refineBoundaries(chords,frames,step,grid){
+ for(let i=1;i<chords.length;i++){
+  const left=chords[i-1],right=chords[i],at=right.start;
+  if(left.root===null||right.root===null)continue;
+  const radius=Math.min(.32,grid,.35*(at-left.start),.35*(right.end-at));
+  let best=.08,cut=at;
+  for(let j=Math.max(3,Math.ceil((at-radius)/step));j+3<frames.length&&j*step<=at+radius;j++){
+   let aa=0,bb=0,ab=0;
+   for(let k=0;k<60;k++){
+    const a=frames[j-3][k]+frames[j-2][k]+frames[j-1][k];
+    const b=frames[j+1][k]+frames[j+2][k]+frames[j+3][k];
+    aa+=a*a;bb+=b*b;ab+=a*b;
+   }
+   if(!aa||!bb)continue;
+   const change=1-ab/Math.sqrt(aa*bb)-.12*Math.abs(j*step-at);
+   if(change>best){best=change;cut=j*step}
+  }
+  left.end=right.start=cut;
+ }
+}
+function trackChords(chromaFrames,bassFrames,step,duration,tempo,extended=null,classic=false,review=null){
  const predict=extended?predictor(classic?LEGACY_HARM_MODEL:HARM_MODEL):null;
  // Overlapping windows + a temporal transition penalty avoid single-frame chord flicker.
  const grid=Math.max(.25,Math.min(.5,tempo?30/tempo.bpm:.38)),radius=Math.max(.5,Math.min(.68,tempo?71/tempo.bpm:.60));
@@ -171,6 +193,8 @@ function trackChords(chromaFrames,bassFrames,step,duration,tempo,extended=null,c
  if(!rows.length)return [];
  let pick=prev.reduce((best,s,i)=>s.path>prev[best].path?i:best,0),path=[];
  for(let i=rows.length-1;i>=0;i--){const st=rows[i][pick];path[i]=st;pick=st.from}
+ // Optional research hook. The worker never passes a reviewer.
+ if(review)path=review({path,observations,chromaFrames,bassFrames,step,grid});
  const chords=[];
  for(let i=0;i<path.length;i++){
   const st=path[i],start=Math.min(duration,i*grid),end=Math.min(duration,(i+1)*grid);if(end<=start)continue;
@@ -189,6 +213,7 @@ function trackChords(chromaFrames,bassFrames,step,duration,tempo,extended=null,c
  const joined=[];
  for(const a of chords){const p=joined[joined.length-1];if(p?.name===a.name){p.confidence=(p.confidence*(p.end-p.start)+a.confidence*(a.end-a.start))/(a.end-p.start);p.end=a.end;if(a.certainty==="baja")p.certainty="baja"}else joined.push(a)}
  if(joined.length)joined[joined.length-1].end=duration;
+ if(extended&&!classic)refineBoundaries(joined,extended,step,grid);
  return joined;
 }
 function pitchAt(samples,center,sr){
@@ -436,7 +461,7 @@ function sectionMap(samples,sr,chroma,step,tempo,key){
   return {start:a.start,key:localKey,bpm:localTempo};
  });
 }
-function analyze(samples,sr,mode,progress=()=>{}){
+function analyze(samples,sr,mode,progress=()=>{},review=null){
  const classic=mode==="classic",extended=classic||mode==="extended"?[]:null;if(extended)mode="mix";
  const duration=samples.length/sr;if(duration<.5)throw new Error("El audio debe durar al menos medio segundo.");
  const n=mode==="mix"?8192:4096,hop=1024,step=hop/sr,pitchHop=mode==="melody"?256:hop,fft=fftPlan(n),re=new Float64Array(n),im=new Float64Array(n),mag=new Float64Array(n/2),window=new Float64Array(n);
@@ -484,7 +509,7 @@ function analyze(samples,sr,mode,progress=()=>{}){
  progress(89,"Estimando tonalidad y pulso…");
  const tempo=estimateTempo(samples,sr),meter=estimateMeter(samples,sr,tempo),key=estimateKey(Array.from(allHist)),chords=[];
  if(mode==="mix"){
-  chords.push(...trackChords(chromaFrames,bassFrames,step,duration,tempo,extended,classic));
+  chords.push(...trackChords(chromaFrames,bassFrames,step,duration,tempo,extended,classic,review));
   annotateBass(chords,lowest,step);
   if(!extended)annotateNinths(chords,noteFrames,step);
   else for(const c of chords)if(c.tones.some(d=>d>11)){c.extensions=c.tones.filter(d=>d>11).map(d=>d%12);c.tones=c.tones.map(d=>d%12);c.ninth=c.extensions.includes(2)}
