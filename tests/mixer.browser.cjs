@@ -40,6 +40,11 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,"http://local
   assert.equal(await page.locator("#scorePanel").isVisible(),true);
   await page.waitForFunction(()=>document.querySelector("#saveStatus").textContent.includes("Guardado"));
   await page.reload();await page.waitForFunction(()=>mixerState.tracks.length===5 && analysis?.mode==="melody",null,{timeout:20000});
+  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForFunction(()=>mixerState.tracks.length===5 && analysis?.mode==="melody",null,{timeout:20000});
+  assert.equal(await page.evaluate(()=>harmonyResult.fullSong),true);
   assert.deepEqual(errors,[]);
   console.log("Mobile browser flow: full-song auto harmony, separate mixer, actual imported stem, mute/solo/seek, independent transcript, restored study passed.");
  }finally{await browser?.close();server.close()}

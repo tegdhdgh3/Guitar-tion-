@@ -590,7 +590,7 @@ async function startAnalysis(kind="mix",target=null){
   analysisProgress(6,kind==="mix"?"Preparando audio completo…":"Preparando intervalo…");
   const mono=await offline.startRendering();if(id!==analysisRun)return;
   const samples=new Float32Array(mono.getChannelData(0));
-  analysisWorker=new Worker("./analyzer.js?v=82");
+  analysisWorker=new Worker("./analyzer.js?v=82b");
   analysisWorker.onmessage=e=>{if(id!==analysisRun)return;const m=e.data;if(m.type==="progress")analysisProgress(m.progress,m.message);else if(m.type==="result"){
    if(kind==="mix"){if(harmonyResult?.edits?.length)applyCorrections(m.result,harmonyResult.edits);m.result.fullSong=true;m.result.engineVersion=82}
    else{m.result.mode="melody";m.result.polyphonic=engine==="poly";m.result.trackName=target?.name||"Audio original";m.result.trackId=target?.id||"original"}
