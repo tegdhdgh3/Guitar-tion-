@@ -34,3 +34,36 @@ El modelo armónico usa 144 arreglos diversos y los primeros 84 de styles. El se
 Desde la raíz, ejecutar `node --test tests/*.test.cjs`, `python tests/score_import.py` y `node tests/mixer.browser.cjs`. Esta última requiere Playwright, /usr/bin/chromium y permiso de escucha en loopback. Emula 360 × 740 táctil y verifica importación, mezcla, mute, solo, búsqueda, transcripción y restauración con red y sin ella. Con STEM_DIR se añaden los cuatro archivos de Spleeter. El test de línea temporal comprueba que pedir 180 s limita la selección a 120 s sin recortar los 196 s de armonía.
 
 Consultar [research/CLOUD.md](research/CLOUD.md) para las mediciones por intervalo, revisión contextual, eventos y SI-SDR. El script histórico measure.cjs con FAST=1 omite separación y muestra NaN en esas columnas. No interpretarlas como mediciones.
+
+## Segundo ciclo · protocolo antes de ajustar
+Solo diagnóstico. JIM 2012, guitarra 1, archivos 1–20 de cada una de las diez tríadas, desarrollo. Validación separada en las diez tomas por acorde de Other_Instruments/Guitar, sala ruidosa. No hay identidad verificable de intérpretes ni repertorio completo. No usar como evaluación final. Aceptar tomas individuales de 0,5 a 4 s, excluir archivos largos sin correspondencia unívoca. Medir toda la duración restante, incluidos silencios y desconocidos. Comparar extended, classic y mix sin restringir el vocabulario. No alterar el perfil predeterminado si empeoran los controles previos de acordes complejos. Vocadito 1, fragmentos didácticos de madmom y ejemplos de GuitarSet son diagnósticos. No usar anotaciones deducidas del propio motor como referencia.
+
+## Comprobación automática de aceptación
+
+Ejecutar `node research/acceptance.cjs /ruta/manifest.json SHA256_PREVIAMENTE_REGISTRADO`. Salida JSON, código 0 si pasan las cuatro tareas, 1 si falta cobertura o no se alcanza el umbral y 2 si falta evidencia o no es válida. Sin manifiesto no se puede aprobar. Ejecutar `node --test tests/acceptance.test.cjs` para probar el propio evaluador.
+
+1. Antes de entrenar o elegir variantes, auditar la procedencia, el consentimiento/licencia, el repertorio y la independencia, congelar las particiones y guardar el SHA-256 del manifiesto en el registro del experimento. El hash comprueba integridad. La fecha y la representatividad requieren revisión externa. Conservar los datos fuera de Git.
+2. JSON con `review` (representative e independent booleanos y rationale explicando muestreo e independencia) y `tracks`. Cada pista indica split (train, validation o test), artist y piece como identificadores normalizados y sha256 del PCM mono f32le a 12 kHz. El archivo de prueba se llama HASH.raw y va junto al JSON. Evitar que versiones de una canción o intérpretes compartidos crucen particiones. Registrar también toda fuente de ajuste previa.
+3. En test exigir real=true, style, source y annotation con referencia verificable. Campos de referencia opcionales según tarea: chords con filas [inicio, fin, raíz 0–11, sufijo exacto del motor], mono o poly con [inicio, fin, MIDI original], key en nomenclatura de la app, bpm, meter y modulations con [segundo, tonalidad de destino]. Tiempos en segundos desde el PCM. Máximo 600 s para armonía, 120 s por clip de notas. Para clasificar una referencia como polifónica debe haber solapamiento superior a 50 ms. No asignar nota a silencios. Usar referencias completas por clip.
+4. El motor se ejecuta directamente sin leer predicciones. Se puntúan los estilos por separado, sin redondear. Para cada tarea se requiere más de una pieza, intérprete y estilo como control mínimo de diversidad. Exigir las cinco calidades convencionales y extensiones de novena, oncena o trecena en el conjunto. Los acordes se ponderan por duración y las notas se emparejan uno a uno, con P, R y F1 ≥0,90 simultáneos. Se informa dispersión por pista. Los indicadores auxiliares de tonalidad, tempo, compás y modulaciones se informan aparte de la decisión de las cuatro tareas primarias. Los estudios de separación se ejecutan según research/CLOUD.md.
+
+### Diagnóstico real aislado
+En un directorio externo D, usar los siguientes repositorios de muestras, sin redistribuirlas.
+- [Chord-Recognition](https://github.com/regisrfn/Chord-Recognition/tree/55558298f012deed69e772a2de61fd4ff008e90a) con Dataset/jim2012Chords, base de Osmalskyj y colaboradores.
+- [madmom](https://github.com/CPJKU/madmom/tree/27f032e8947204902c675e5e341a3faf5dc86dae) con tests/data, únicamente investigación no comercial, licencia de datos CC BY-NC-SA 4.0.
+- [Guitario-v2](https://github.com/byteingWolf/Guitario-v2/tree/8e1189be8b82249d7766ffd14ca4a08b5ce66429) con song_examples. Se usan dos grabaciones hexafónicas de GuitarSet (Xi et al.) y solo el tempo nominal y la tónica del nombre de archivo.
+
+Desde la raíz con el Python de eventos de research/CLOUD.md y D apuntando al directorio padre de los tres repositorios:
+
+```sh
+"$D/bp/bin/python" research/diagnostics.py "$D" "$D/jim-dev"
+"$D/bp/bin/python" research/diagnostics.py "$D" "$D/jim-val" --noisy
+git show cd2dd01:dist/analyzer.js > "$D/base2.js"
+for e in "$D/base2.js" dist/analyzer.js
+do
+  node research/diagnostics.cjs "$D/jim-dev" "$e" extended
+  node research/diagnostics.cjs "$D/jim-val" "$e" extended
+done
+```
+
+No reutilizar estas muestras como evaluación final. El conversor trunca al final del archivo solo desfases de anotación ≤2 ms y elimina duplicados idénticos de cada lote.

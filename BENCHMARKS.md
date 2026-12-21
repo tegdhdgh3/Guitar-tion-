@@ -64,3 +64,15 @@ Polifonía con salto de 512 muestras sin control de energía cayó a 11,19 % F1 
 |153|1,74 → 1,70|1,02 → −0,66|12,85 → 14,00|2,41 → 9,30|4,57 → 32,60|
 
 Spleeter mejoró la voz en los tres casos y perdió en bajo en los tres. Destaca la pérdida de percusión débil en 152. Sin umbral de aceptación de separación ni sustitución del motor.
+
+## Segundo ciclo · diagnóstico real frente a cd2dd01
+JIM 2012 de Osmalskyj et al., diez tríadas aisladas, coincidencia de raíz y calidad exacta por duración. La etiqueta de cada archivo se extiende a toda la toma. Se excluyeron c3, c4 y f5 de 55 a 65 s según el filtro de duración predefinido. No hay extensiones ni canciones completas en esta prueba.
+
+| Grupo | Tomas | s | Base extended | Nuevo extended | Cobertura |
+|---|---:|---:|---:|---:|---:|
+| Guitarra 1, desarrollo |197|355,846|81,04 %|85,76 %|98,08 %|
+| Sala ruidosa, validación |100|141,506|80,58 %|83,48 %|99,73 %|
+
+En desarrollo el perfil clásico dio 77,79 % y el básico 89,67 %. El básico no reconoce el vocabulario completo. De seis ajustes de refuerzo acústico, los cinco primeros dieron 85,10, 83,22, 83,19, 85,25 y 85,45 %. La sexta variante exige que la tríada lidere las plantillas cromáticas, explique más del 89 % de la energía normalizada y que su nota más débil supere el 12 % del máximo. En ruido E pasó de 47,96 a 67,06 % y Em de 80,54 a 90,27 %. Dm quedó en 42,23 %. En desarrollo D se mantuvo en 44,39 %. Los controles de duración diverse 150–167 y styles 126–137 mantuvieron 73,45 y 86,76 %, con 66,59 y 86,51 % en complejos. El conjunto histórico es solo regresión.
+
+En stereo_sample de madmom, cero de ocho eventos completos emparejados entre nueve predicciones, con grandes errores de duración. El último final de referencia excedía el PCM en 1,18 ms y se recortó. En sample (2,8 s) se abstuvo en tempo y compás frente a 87,5 BPM y cuatro pulsos anotados. En las tomas GuitarSet Funk2 y Jazz3 se estimaron 158 frente a 119 y 141 frente a 137 BPM, un acierto de dos al 3 %. Tónica sol en ambas, una correcta de dos. Sin referencia verificada de modo, modulaciones ni notas. La suma de las seis cuerdas no equivale al micrófono. Ninguna de estas pruebas acredita el umbral de aceptación.
