@@ -13,3 +13,6 @@ Antes de sustituir un motor, comparar con el commit publicado, separar ajuste de
 
 ## Criterios vigentes de aceptación
 Leer ACCEPTANCE.md antes de iniciar un nuevo ciclo. El umbral mínimo aceptable del usuario es 90 % o más en las tareas de reconocimiento musical evaluables. Incorporar el contexto armónico y estilístico en esta fase de desarrollo, preservando evidencia acústica. Conservar los resultados históricos como tales; no confundirlos con las metas vigentes.
+
+## Flujo Cloud
+Trabajar en ramas de desarrollo y abrir PR contra main. Conservar el ZIP como respaldo y f913696 como referencia ejecutable de 0.8.2. Documentar protocolos antes de evaluar, conservar fallos y separar diagnóstico de aceptación. Revisar el índice antes de subir. Mantener grabaciones, anotaciones, pesos externos, entornos y resultados privados fuera del árbol de Git. Servir únicamente dist. Consultar research/CLOUD.md para reproducir los experimentos.

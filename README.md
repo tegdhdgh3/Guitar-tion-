@@ -12,3 +12,8 @@ App personal de estudio de guitarra en español, HTML/CSS/JavaScript estático. 
 ## Migración
 El ZIP contiene los archivos del código y documentación, no incluye el MP3 privado, claves de firma, tokens, ni la identidad de Sites. Se añadió el motor 0.8.1 como referencia para reproducir mediciones sin depender del historial del repositorio original. La app seguirá funcionando con sus ejemplos sintéticos.
 La revisión en GitHub/Codex Cloud no actualiza automáticamente la web de Sites existente. Esa integración debe verificarse y autorizarse por separado. Mantener el enlace de Sites como versión usable hasta disponer de una publicación nueva validada.
+
+## Desarrollo Cloud
+El código editable y los recursos estáticos están en dist. No se requiere compilación. El puerto 8000 está reservado en este entorno. Para la prueba local usar `python -m http.server 3000 --bind 127.0.0.1 --directory dist` en un puerto libre. El ZIP sigue registrado y el README inicial del repositorio está en README.original.md.
+
+Ver [estado](PROGRESS.md), [resultados](BENCHMARKS.md) y [experimentos CPU y exportación de pistas](research/CLOUD.md). La rama de desarrollo no cambia la publicación de Sites.

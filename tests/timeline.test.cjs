@@ -22,6 +22,7 @@ assert.equal(run("length()"),196);
 assert.equal(run("hasTranscript()"),false);assert.equal(nodes.get("workspace").hidden,true);
 assert.equal(nodes.get("progressionPanel").hidden,false);
 run("seek(150)");assert.equal(run("chordIndexAt(pos)"),1);
+run("chooseClip(30,180)");assert.equal(run("clipStart"),30);assert.equal(run("clipEnd"),150);assert.equal(run("length()"),196);
 run("chooseClip(125,60)");assert.equal(run("clipStart"),125);assert.equal(run("clipEnd"),185);
 sandbox.mel={mode:"melody",duration:60,tempo:null,key:null,meter:null,events:[{start:0,end:30,pitches:[60]},{start:30,end:60,pitches:[62]}]};
 run("finishAnalysis(mel,analysisRun,{start:125,end:185})");

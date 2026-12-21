@@ -18,3 +18,49 @@ En acompañamiento aislado del corpus histórico 40–47 el F1 MIDI medio por cu
 Grabación real de 195.756 s sin etiquetas. Node sobre CPU, 12 kHz, una ejecución por versión. Análisis completo 2.20 → 2.42 s, separación 16.21 → 13.29 s, polifonía del acompañamiento de los primeros 120 s 0.86 → 0.85 s. RSS máximo 138836 → 140364 KiB. Suma de las capas con error absoluto máximo inferior a 0.000001 respecto a la entrada mono. Esto no mide aislamiento. Se detectaron 108 segmentos frente a 181. El tempo estimado fue 127 con baja confianza y la métrica quedó indeterminada. Sin partitura ni pistas aisladas fiables no se puntúa la grabación.
 
 Controles de tempo y clave globales en la muestra de 100 BPM y do mayor, acentos de 3/4 y 4/4, dos secciones de 100 y 120 BPM. Sin medida representativa de modulación, sincronía física ni compatibilidad móvil.
+
+## Cloud · f913696 frente a desarrollo
+
+El motor base reprodujo exactamente los cuatro recuentos históricos de acordes y las mejoras de señal a error en diverse. Se conservan esos datos arriba. Con la misma rejilla de 20 puntos, desarrollo obtuvo 1579/1980 y 1519/2340 en diverse, raíz 3601/4320. En styles obtuvo 1184/1360 y 1326/1520, raíz 2763/2880.
+
+### Acordes por duración
+Porcentaje sobre segundos anotados, intersección exacta de intervalos, sin inversión. Desconocidos penalizados. C incluye mayor, menor, 7, maj7 y m7. X agrupa las demás clases. En cada par se muestra base → desarrollo. El ajuste desplaza límites existentes hasta 320 ms como máximo sin cambiar la elección de etiquetas.
+
+| Sintético | n | segundos | C | X | Exacto | Raíz | Cobertura |
+|---|---:|---:|---|---|---|---|---|
+| diverse 150–167 |18|370,62|79,70 → 81,28|64,97 → 66,59|71,84 → 73,45|83,63 → 85,24|96,40|
+| styles 126–137 |12|257,14|86,06 → 87,03|85,16 → 86,51|85,59 → 86,76|94,41 → 95,86|100|
+| Jazz |4|78,46|88,67 → 88,55|92,34 → 93,53|91,12 → 91,87|96,77 → 97,49|100|
+| Bossa |4|93,57|86,03 → 88,07|68,78 → 69,60|77,40 → 78,83|91,22 → 93,03|100|
+| Tango |4|85,11|84,72 → 85,26|96,19 → 98,46|89,50 → 90,76|95,75 → 97,47|100|
+
+En desarrollo, exacto 85,33 → 86,71 % (diverse 144–149) y 86,91 → 87,10 % (styles 120–125). Regresión de 0,12 puntos en convencionales de jazz reservado. Cada estilo reservado repite una progresión con variaciones. Sin independencia estadística entre puntos ni evidencia de generalización real.
+
+Ablación con el mismo ajuste acústico y decodificador temporal base, luego con revisión de quintas y finalmente con estilo conocido de la plantilla. Cero sustituciones en los tres modos, misma exactitud. En diverse la etiqueta de estilo se omite. Los controles unitarios demuestran un desempate y vetos por evidencia insuficiente. La aplicación conserva la vía acústica. Sin mejora atribuible al contexto.
+
+### Notas por evento
+P/R/F1 en %, incluyendo final según TESTS.md. Se comparan las alturas originales antes de trasladarlas al diapasón. Basic Pitch recibió el mismo audio mono a 12 kHz remuestreado por su cargador. Las dos anotaciones se refieren al mismo archivo.
+
+| Diagnóstico | Eventos ref. | Base | Desarrollo | Basic Pitch |
+|---|---:|---|---|---|
+| Vocadito 1 A1 |59|45,10/38,98/41,82|45,07/54,24/49,23|22,22/27,12/24,43|
+| Vocadito 1 A2 |64|43,14/34,38/38,26|43,66/48,44/45,93|33,33/37,50/35,29|
+| Mono sintético 410 |51|57,14/54,90/56,00|100/100/100|98,08/100/99,03|
+| Mono sintético 917 |50|57,14/56,00/56,57|100/100/100|94,23/98,00/96,08|
+| Tríadas 917 |150|52,03/42,67/46,89|82,35/65,33/72,86|66,82/94,00/78,12|
+| Tríadas 1527, confirmación |162|49,62/40,74/44,75|87,10/66,67/75,52|sin medir|
+
+Vocadito (33,21 s) produjo 51 → 71 notas. F1 solo inicio A1 54,55 → 58,46 y A2 55,65 → 59,26 %. Coste observado 0,385 → 0,890 s con arranque de Node, Basic Pitch 2,279 s con carga. Una ejecución por variante bajo carga variable. Los tonos sintéticos tienen pausas limpias y afinación fija. El 100 % no representa canciones.
+
+Polifonía con salto de 512 muestras sin control de energía cayó a 11,19 % F1 de eventos (917). Con control subió a 81,12 %, pero F1 por cuadros de 50 ms en render 882104, casos 0–15, bajó de 85,44 a 84,25 %. Se descartó. A 1024 muestras con control local, 85,46 %, conjuntos exactos 43,11 → 43,24 %. En casos 16–31 ambos motores dieron 88,88 y 57,18 %. En tests/poly.cjs 33 --hard se conservó F1 de 92,70 %.
+
+### Separación experimental
+Δ SI-SDR en dB frente a mezcla mono, local → Spleeter. Filas de diverse con la melodía sustituida por la misma toma Vocadito 1 escalada. Otras fuentes se compara con acompañamiento y voz con la capa melódica. Referencias centradas, proyección por mínimos cuadrados. Los tiempos incluyen inferencia y conversiones de cada caso bajo carga variable, sin arranque de Python.
+
+| Caso | Otras | Bajo | Batería | Voz | segundos local → SP |
+|---|---|---|---|---|---|
+|151|1,40 → 6,82|5,00 → 4,18|12,02 → 14,30|−1,74 → 10,05|2,17 → 28,47|
+|152|−0,13 → 2,91|1,20 → 0,48|9,84 → 0,67|−5,21 → 7,40|0,94 → 20,51|
+|153|1,74 → 1,70|1,02 → −0,66|12,85 → 14,00|2,41 → 9,30|4,57 → 32,60|
+
+Spleeter mejoró la voz en los tres casos y perdió en bajo en los tres. Destaca la pérdida de percusión débil en 152. Sin umbral de aceptación de separación ni sustitución del motor.

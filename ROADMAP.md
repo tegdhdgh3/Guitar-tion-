@@ -6,3 +6,9 @@
 5. Validar fotos reales con inclinación, alteraciones, silencios y varias voces. Ampliar la corrección de límites de acordes.
 
 **En la siguiente etapa, antes de cerrar el motor armónico:** incorporar la reevaluación acústica guiada por hipótesis musicales y evaluar mediante ablación, incluyendo estilos mixtos y desconocidos. Consultar ACCEPTANCE.md.
+
+## Orden tras el primer ciclo Cloud
+1. Preparar adaptador de GuitarSet completo (micrófono y anotaciones interpretadas, revisión de errores conocidos). Separar por intérprete y pieza antes de evaluar, verificar duración, señal y afinación. Ampliar a mezclas reales de varios géneros con referencias de inversión y extensiones. Publicar dispersión por pieza y por artista. Revisar en especial bossa y complejos.
+2. Medir fugas, artefactos en uniones y notas posteriores a separación en multitracks reales. Comparar Demucs si hay acceso a pesos. Evaluar Basic Pitch con guitarra y transcripción de ataques repetidos. No activar perfiles que pierdan precisión en otros grupos.
+3. Evaluar contexto con cambios rápidos, modulaciones, armonía modal y ritmos híbridos. Registrar alternativas y razones por intervalo. Exigir beneficio fuera de ajuste antes de ofrecerlo en el estudio.
+4. Medir digitación, lectura de tablatura, OMR e importación de fotos/PDF reales. Verificar en Android y tablet el cursor, diapasón de 12 trastes, mezclador, cambios de orientación, restauración con archivos grandes y caché anterior. Mantener fragmentos móviles ≤120 s independientes de la armonía completa.
