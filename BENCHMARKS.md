@@ -151,3 +151,22 @@ Seis pares MAESTRO v2 y (n)ASAP de investigación local, 29 MiB de audio en tota
 |Total|657|6,30 / 27,10|23,89 / 82,79|
 
 En 90 s de música se obtuvieron 295 notas locales (P 10,17 %, R 4,57 %) y 691 de Basic Pitch (P 23,30 %, R 24,51 %). Tiempos observados 0,96 y 10,57 s respectivamente, con rutas de lectura y carga distintas. Se mantiene Basic Pitch como contraste externo. La duración es un problema incluso cuando la altura y el ataque son correctos.
+
+### Resolución polifónica · primera iteración sobre piano
+Con 1024 muestras de salto y voto de 3, F1 de eventos en desarrollo 11,37 %. Con salto de 512 y votos de 3/5/7/9/11 cuadros se obtuvo respectivamente 15,04/14,86/12,45/11,03/9,19 %. Por cuadros de 50 ms en newset 0–15 solo el voto de 11 superó 85,62 % (85,72 %). La variante adaptativa 5/11 logró 12,53 % en desarrollo frente a 6,30 %. Se descartó tras confirmación.
+
+| Confirmación acústica | Notas | Base F1 | Adaptativo F1 | Basic Pitch F1 |
+|---|---:|---:|---:|---:|
+|Fuga BWV 863|115|27,47|32,00|55,34|
+|Preludio BWV 873|135|8,29|5,31|20,07|
+|Sonata 3-2|87|7,53|6,15|15,61|
+|Total|337|15,09|15,50|30,79|
+
+Se verificó desfase 0 ms en las tres piezas. P/R de base 16,05/14,24 %, adaptativo 15,57/15,43 % y Basic Pitch 28,05/34,12 %. F1 de ataques 48,11/50,07/81,66 %. El candidato pasó de 1,57 a 2,50 s en 90 s de PCM. El F1 de las tríadas sintéticas 32177–32179 subió a 96,84/99,04/97,25 %, pero newset 16–31 bajó de 88,90 a 88,80 % por cuadros. Se conserva la base en la aplicación.
+
+### Densidad por cambios espectrales y silencios
+La segunda hipótesis subió F1 completo en desarrollo de 6,30 a 10,16 % pero no se activó en ninguna toma de las dos confirmaciones. La nueva serie contiene 852 notas. Pico de flujo a −5/0/−5 ms. Los valores de F1 completo de base y candidato fueron idénticos, 11,52 % en Bach BWV 891, 0,34 % en Chopin op. 10 n.º 12 y 1,03 % en Rajmáninov op. 23 n.º 6. Total P/R/F1 4,64/2,00/2,79 %, F1 de inicio 28,08 %. Basic Pitch obtuvo 34,07/8,24/17,54 % de F1 completo por pieza, P/R/F1 total 18,94/15,14/16,83 % y 70,97 % de F1 de inicio. newset 32–39 quedó en 89,47 % por cuadros con ambos motores locales. Se descarta la regla de densidad. La duración mediana de tecla en Chopin es 95 ms y 399/434 pulsaciones duran menos de 256 ms. La presencia de resonancia entre ataques impide asumir que se producirán silencios.
+
+### Duración de candidatos antes de votar
+- Reducir a 2 votos de 3 cuando más de un tercio de los tramos dura 2 o 3 cuadros mejoró el F1 de desarrollo de 6,30 a 11,37 % y la segunda serie de 2,79 a 4,93 %, pero bajó el F1 acumulado de la primera serie de 15,09 a 14,81 %. Aunque ninguna pieza perdió F1 individual, cambió el peso de cada pieza al variar el número de predicciones.
+- Con el mismo disparador, repetir a 512 muestras produjo 14,86/14,04/5,41 % en los tres grupos. Al exigir mayoría estricta se obtuvo 7,96/15,09/4,21 %, pero la precisión en desarrollo cayó de 10,17 a 9,80 %. El mayor número de notas propuestas no acredita una mejora equilibrada. Variantes descartadas antes de ejecutar la reserva duration.

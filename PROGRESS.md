@@ -49,3 +49,13 @@ GitHub confirmó a97f8e4 en el PR #1. Finalizó la comparación de 309 entradas 
 ### 17:20–17:26 UTC · primeras referencias de concierto
 - Se recuperó el árbol limpio de 81ba57a. Localizadas seis interpretaciones reales, con licencias, atribución y reproducción descritas en research/SOURCES.md. El emparejamiento MP3/MIDI permitió medir 657 notas de desarrollo. Las otras tres interpretaciones están reservadas para confirmación, fuera de la aceptación.
 - Se comparó el motor con Basic Pitch ONNX en CPU. F1 de inicio 27,10 y 82,79 %, completo 6,30 y 23,89 %. Siguiente acción, finalizar pruebas de duración de las ventanas de voto polifónicas sin perder precisión en los controles de pausas y cuadros.
+
+### 17:26–17:27 UTC · descarte por regresión de cuadros
+- f229fa9 confirmado en GitHub. La cadencia doble con voto 5/11 perdió en dos de tres piezas de confirmación y en cuadros de acompañamiento. Sin cambios en dist. Basic Pitch obtuvo 30,79 % de eventos completos en confirmación, insuficiente para el objetivo. Se investigará la cadencia doble únicamente con evidencia de ataques densos o pausas breves repetidas. Las seis interpretaciones anteriores quedan en diagnóstico.
+
+### 17:27–17:29 UTC · segunda confirmación de piano
+- Se descartó usar cambios de energía espectral y pausas como indicador de densidad. Sin cambios de F1 en 852 notas de tres músicos adicionales. Siguiente hipótesis, medir directamente qué fracción de candidatos de altura desaparece al exigir cuatro cuadros de apoyo.
+
+### 17:29–17:31 UTC · control de falsos positivos
+- Se descartaron tres reglas por duración estimada tras las regresiones documentadas. Se preserva el código de audio de 81ba57a. Hay 12 pares de piano de unos 57 MiB en el espacio de investigación, nueve medidos y tres reservados en duration. No se han usado sus predicciones para guiar los cambios. La siguiente comparación debe distinguir el efecto del pedal y la resonancia del error de detección de ataque. Sin cambios en AGENTS.md, ACCEPTANCE.md ni en el evaluador oficial.
+- Verificación del punto de recuperación, 16/16 pruebas de Node en 16,84 s y 2/2 lectores. El evaluador oficial mantiene código 2 sin manifiesto congelado.

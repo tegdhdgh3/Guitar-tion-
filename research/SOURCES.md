@@ -32,3 +32,5 @@ PYTHONPATH="$D/basic-pitch" "$P" research/piano.py --basic "$D/piano/dev.json"
 ```
 
 Reemplazar dev por confirm solo tras fijar el candidato. Comparar dos códigos de motor pasando sus rutas seguidas al programa Node. El F1 completo usa noteCounts de acceptance.cjs, y el contraste ONNX usa mir_eval bajo las mismas tolerancias. El resultado de ninguno de estos diagnósticos constituye un manifiesto final.
+
+Los grupos second y duration añaden tres interpretaciones cada uno, con nombres y versiones fijos en piano.py. La reserva duration se descargó, pero no se ejecutó en el ciclo de densidad al fallar los filtros anteriores. No evaluar esa reserva salvo con protocolo previo, análisis nuevo y referencia de comparación fijada. Todas las series de este lector se mantienen fuera de la evaluación final.

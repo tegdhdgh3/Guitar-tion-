@@ -9,6 +9,10 @@ import numpy as np
 import pretty_midi
 
 GROUPS = {
+    "duration": ("Beethoven_Piano_Sonatas_5-1_Colafelice02M", "Liszt_Transcendental_Etudes_3_Huang14M",
+                 "Schumann_Toccata_DupreeF13M"),
+    "second": ("Bach_Fugue_bwv_891_Duepree06M", "Chopin_Etudes_op_10_12_Bult-ItoS04M",
+               "Rachmaninoff_Preludes_op_23_6_Nikiforov14M"),
     "dev": ("Bach_Fugue_bwv_858_VuV01M", "Bach_Prelude_bwv_862_Song04M",
             "Beethoven_Piano_Sonatas_10-1_Hou02M"),
     "confirm": ("Bach_Fugue_bwv_863_LeeN01M", "Bach_Prelude_bwv_873_Lisiecki13M",
