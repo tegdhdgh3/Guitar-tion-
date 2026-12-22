@@ -1,4 +1,5 @@
 """Prepare a fixed development or confirmation excerpt of acoustic piano outside Git."""
+from bisect import bisect_right
 import hashlib
 import json
 from pathlib import Path
@@ -6,9 +7,10 @@ import subprocess
 import sys
 
 import numpy as np
-import pretty_midi
 
 GROUPS = {
+    "vienna": ("Chopin_op10_no3_p01", "Chopin_op38_p02", "Mozart_K331_1st-mov_p03",
+               "Schubert_D783_no15_p04"),
     "duration": ("Beethoven_Piano_Sonatas_5-1_Colafelice02M", "Liszt_Transcendental_Etudes_3_Huang14M",
                  "Schumann_Toccata_DupreeF13M"),
     "second": ("Bach_Fugue_bwv_891_Duepree06M", "Chopin_Etudes_op_10_12_Bult-ItoS04M",
@@ -36,7 +38,27 @@ def flux_offset(x, notes):
     return int(offsets[np.argmax(support)]) * 5
 
 
+def pedal_reference(notes, controls):
+    """Secondary timing only. Extend key releases under a depressed sustain pedal."""
+    times = []
+    for event in sorted(controls, key=lambda e: e.time):
+        if event.number == 64 and (event.value >= 64) != bool(len(times) % 2):
+            times.append(event.time)
+    if len(times) % 2:
+        times.append(float("inf"))
+    next_attack = {}
+    result = []
+    for start, end, pitch in reversed(notes):
+        pos = bisect_right(times, end)
+        if pos % 2:
+            end = max(end, min(SECONDS, times[pos], next_attack.get(pitch, SECONDS)))
+        result.append([start, end, pitch])
+        next_attack[pitch] = start
+    return result[::-1]
+
+
 def prepare(root, out, group):
+    import pretty_midi
     if out.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
         raise ValueError("Keep recordings and references outside this repository")
     out.mkdir(parents=True, exist_ok=True)
@@ -58,7 +80,11 @@ def prepare(root, out, group):
             raise ValueError("Check MIDI timing")
         sha = hashlib.sha256(data).hexdigest()
         (out / (sha+".raw")).write_bytes(data)
-        records.append(dict(piece=name, sha256=sha, poly=notes, offsetMs=offset))
+        if len(performance.instruments) != 1:
+            raise ValueError("Expected a single piano part")
+        controls = performance.instruments[0].control_changes
+        records.append(dict(piece=name, sha256=sha, poly=notes, offsetMs=offset,
+                            pedal=pedal_reference(notes, controls)))
     (out / (group+".json")).write_text(json.dumps(records))
 
 

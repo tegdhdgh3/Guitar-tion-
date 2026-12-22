@@ -170,3 +170,18 @@ La segunda hipótesis subió F1 completo en desarrollo de 6,30 a 10,16 % pero no
 ### Duración de candidatos antes de votar
 - Reducir a 2 votos de 3 cuando más de un tercio de los tramos dura 2 o 3 cuadros mejoró el F1 de desarrollo de 6,30 a 11,37 % y la segunda serie de 2,79 a 4,93 %, pero bajó el F1 acumulado de la primera serie de 15,09 a 14,81 %. Aunque ninguna pieza perdió F1 individual, cambió el peso de cada pieza al variar el número de predicciones.
 - Con el mismo disparador, repetir a 512 muestras produjo 14,86/14,04/5,41 % en los tres grupos. Al exigir mayoría estricta se obtuvo 7,96/15,09/4,21 %, pero la precisión en desarrollo cayó de 10,17 a 9,80 %. El mayor número de notas propuestas no acredita una mejora equilibrada. Variantes descartadas antes de ejecutar la reserva duration.
+
+### Online AMT · notas de piano frente a dos referencias de fin
+La escala sintética produjo siete ataques de ocho con mediana de retardo de 144 ms. Sobre los 657 eventos de MAESTRO de desarrollo, Online AMT obtuvo P/R/F1 de 75,49 % en eventos completos, F1 de inicio 98,93 % y F1 de fin con pedal 85,08 % en 18,06 s. El modelo declara entrenamiento con MAESTRO v2. Esta medición no demuestra generalización.
+
+Viena, cuatro interpretaciones de 30 s, picos de flujo a 5, 0, 0 y 5 ms. F1 completo / F1 de ataque en porcentaje, sin prolongar por pedal.
+
+| Pieza | Notas | Motor local | Basic Pitch | Online AMT |
+|---|---:|---:|---:|---:|
+|Chopin op. 10 n.º 3|155|4,17 / 33,33|25,21 / 77,26|10,30 / 90,91|
+|Chopin op. 38|173|5,74 / 34,43|21,08 / 75,58|7,75 / 80,39|
+|Mozart K331|145|6,64 / 32,23|21,43 / 75,97|8,31 / 92,01|
+|Schubert D783 n.º 15|195|0 / 27,54|7,14 / 71,43|1,99 / 90,32|
+|Acumulado|668|3,91 / 31,72|18,01 / 74,83|6,85 / 88,01|
+
+P/R local 6,27/2,84 % en 303 predicciones, Basic Pitch 16,15/20,36 % en 842 y Online AMT 6,32/7,49 % en 791. Tiempos respectivos 1,43/6,44/21,28 s en CPU para 120 s de audio con recorridos distintos. Al considerar el pedal en la referencia secundaria, Online AMT da P/R/F1 de 57,77/68,41/62,65 %. La diferencia de 55,80 puntos de F1 frente a la duración física de tecla impide interpretar ambos finales como intercambiables. No se altera la métrica principal.

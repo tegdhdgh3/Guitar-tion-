@@ -34,3 +34,21 @@ PYTHONPATH="$D/basic-pitch" "$P" research/piano.py --basic "$D/piano/dev.json"
 Reemplazar dev por confirm solo tras fijar el candidato. Comparar dos códigos de motor pasando sus rutas seguidas al programa Node. El F1 completo usa noteCounts de acceptance.cjs, y el contraste ONNX usa mir_eval bajo las mismas tolerancias. El resultado de ninguno de estos diagnósticos constituye un manifiesto final.
 
 Los grupos second y duration añaden tres interpretaciones cada uno, con nombres y versiones fijos en piano.py. La reserva duration se descargó, pero no se ejecutó en el ciclo de densidad al fallar los filtros anteriores. No evaluar esa reserva salvo con protocolo previo, análisis nuevo y referencia de comparación fijada. Todas las series de este lector se mantienen fuera de la evaluación final.
+
+## Viena y Online AMT
+Werner Goebl (1999), [The Vienna 4×22 Piano Corpus](https://doi.org/10.21939/4X22), CC BY 4.0. Pares obtenidos de [Matchmaker](https://github.com/pymatchmaker/matchmaker-benchmark-data/tree/07f176614f2b00a3373e772ba684ba896ff44a41/vienna). Se decodificaron localmente 30 segundos por ejemplo, con reducción a mono y remuestreo. La segunda referencia extiende la duración por CC64. No se incorporan los datos a Git. No se da por descartada la coincidencia con repertorio de otros corpus.
+
+[Dasaem Jeong, Online AMT](https://github.com/jdasam/online_amt) con entrenamiento declarado sobre MAESTRO v2. Utilizar solo fuera del producto. [Exportación de F. Schuh](https://github.com/fschuh/piano-transcription-engine/tree/9b61d159a320109a5bbe508ac4fd9b6e1679dfd6) con aviso MIT de Jeong en assets/models/online_amt.LICENSE.txt. Verificación SHA-256 previa a la inferencia del archivo de 71.955.821 bytes. ONNX Runtime CPU 1.32.0, un hilo. Filtrar los resultados sobre MAESTRO como diagnóstico con posible solapamiento de entrenamiento.
+
+```sh
+D=$(realpath ../scratch)
+P="$D/bp/bin/python"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+MODEL="$D/piano-transcription-engine/assets/models/online_amt_streaming.onnx"
+"$P" research/online_piano.py "$MODEL"
+"$P" research/piano.py "$D/matchmaker-benchmark-data/vienna" "$D/piano" vienna
+"$P" research/online_piano.py "$MODEL" "$D/piano/vienna.json" 0.144
+node research/piano.cjs "$D/piano/vienna.json" dist/analyzer.js
+PYTHONPATH="$D/basic-pitch" "$P" research/piano.py --basic "$D/piano/vienna.json"
+"$P" -m unittest discover -s tests -p test_piano.py
+```

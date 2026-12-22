@@ -59,3 +59,7 @@ GitHub confirmó a97f8e4 en el PR #1. Finalizó la comparación de 309 entradas 
 ### 17:29–17:31 UTC · control de falsos positivos
 - Se descartaron tres reglas por duración estimada tras las regresiones documentadas. Se preserva el código de audio de 81ba57a. Hay 12 pares de piano de unos 57 MiB en el espacio de investigación, nueve medidos y tres reservados en duration. No se han usado sus predicciones para guiar los cambios. La siguiente comparación debe distinguir el efecto del pedal y la resonancia del error de detección de ataque. Sin cambios en AGENTS.md, ACCEPTANCE.md ni en el evaluador oficial.
 - Verificación del punto de recuperación, 16/16 pruebas de Node en 16,84 s y 2/2 lectores. El evaluador oficial mantiene código 2 sin manifiesto congelado.
+
+### 17:31–17:35 UTC · generalización del piano
+- Confirmado 09ce0f9 en el PR. Se verificó Online AMT MIT por SHA-256 y se midió su retardo en una escala de control. Se incorporó Vienna 4×22 con cuatro interpretaciones externas al corpus de entrenamiento declarado. El F1 de inicio de Online AMT fue 88,01 % y el de eventos completos 6,85 %. Basic Pitch dio 18,01 % en eventos completos. Queda pendiente el 90 %.
+- Medición adicional del efecto del pedal, con pruebas de reataque, umbral de controlador y recorte al fragmento. Se mantienen los modelos externos fuera de dist. Próxima prueba, contrastar con evidencia de otro detector los finales de las notas con ataques coincidentes.
