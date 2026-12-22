@@ -36,3 +36,7 @@ La copia portátil se exportó desde 9ed32d2b (v0.8.2). El historial completo si
 
 ### 17:10 UTC · LV-Chordia
 GitHub confirmó a97f8e4 en el PR #1. Finalizó la comparación de 309 entradas con dos vocabularios LV y extended. La diferencia favorable a LV en sala ruidosa fue 10,96 puntos de duración exacta. En las dos series sintéticas el acierto complejo de LV quedó en 8,59 y 2,05 %. Se descarta sustituir extended. Prueba reproducible en research/lv_compare.py. Siguiente paso, auditar referencias y evaluar la utilidad de patrones de transición sin cambios en producción.
+
+### 17:10–17:14 UTC · referencias y patrones
+- Confirmado 51d867c en el PR. Se incorporaron lectores y diagnósticos reproducibles de las cinco fuentes, con procedencia, permisos y límites en research/SOURCES.md. Dos pruebas de lectura correctas. Se descartó el ajuste de transiciones de ChoCo tras comparar en desarrollo, 0 cambios y 0 puntos de ganancia. No se incorporaron estadísticas musicales al producto.
+- La revisión 2 de Cloud abrió Zenodo. El servidor devolvió HTTP 403 por tráfico inusual de la red tanto en la API como en el ZIP. Se rechazó el HTML de 772 bytes. Queda localizar referencias sincronizadas mediante un catálogo autorizado, conservar la partición independiente y continuar las pruebas.

@@ -117,3 +117,10 @@ Acierto por tiempo en porcentaje, con las calidades convencionales y complejas s
 | |full|94,44|—|94,44|98,59|98,59|25,79|
 
 JIM contiene tomas aisladas de diez tríadas, sin cobertura de extensiones. Las dos series de seis arreglos son sintéticas y de desarrollo. El sufijo se compara literalmente tras normalizar equivalencias Harte explícitas. La raíz puede acertarse aun cuando falten extensiones. No se garantizan independencia respecto del entrenamiento de LV ni generalización a canciones. Se mantiene extended en la aplicación.
+
+### Fuentes y contexto · motor a97f8e4
+- GuitarSet, dos grabaciones de un intérprete. Funk 32,26 s, tónica correcta y pulso 158 frente a 119 BPM. Jazz 28,02 s, tónica incorrecta y 141 frente a 137 BPM, dentro del 3 %. Son referencias nominales.
+- Slakh/Flakh 00499, dos MP3 de 9,33 s. Coincidencia de raíz por duración 45,48 %, nombre completo 12,54 %. No hay verificación de alineación a nivel de nota. La concordancia no permite determinar cuál es correcto.
+- MedleyDB, cuatro curvas MELODY2 con 60.584 cuadros y 29 fuentes descritas. FMAK, 5.489 identificadores únicos y 24 combinaciones de tónica y modo, 2.812 mayores y 2.677 menores. Solo se comprobó la lectura.
+- ChoCo, 1.111 etiquetas de audio y 482 numerales de partitura aparte. Entre cambios de raíz contiguos, el desplazamiento de cinco semitonos fue 68/183 en Isophonics, 98/343 en Billboard y 177/311 en JAAH. El de siete fue 58/183, 151/343 y 39/311. Tres piezas por colección no caracterizan géneros completos.
+- Cuatro comparaciones en las mismas 12 piezas sintéticas, sin contexto, con contexto general, estilístico y con frecuencias de ChoCo. Cero sustituciones en los tres tratamientos. Exactitud 86,71 % en diverse y 87,10 % en styles en los cuatro casos. Jazz 90,43 %, bossa 83,77 % y tango 87,87 %. Sin ganancia demostrada, no se activan los patrones ni se relajan los controles acústicos.
