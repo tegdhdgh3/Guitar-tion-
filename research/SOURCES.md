@@ -16,3 +16,19 @@ Bittner et al., ISMIR 2014. [Código y anotaciones](https://github.com/marl/medl
 
 ## Free Music Archive
 Defferrard et al., [FMA](https://github.com/mdeff/fma/tree/607364e7d8263f890d23c838802f29637600611f), código MIT y metadatos CC BY 4.0. Cada artista fija la licencia del audio. Comprobarla por pista antes de incorporarla. Wong y Hernandez, [FMAK](https://github.com/stellaywong/fma_keys/tree/23dbccd73584af14c65528298b17f64f14ec11d4), [anotaciones CC BY 4.0](https://doi.org/10.5281/zenodo.10719860). Leer fma_keys/keys.csv de dos cabeceras e ignorar identificadores de servicios de streaming. Conservar la versión elegida y no mezclar etiquetas de FMAKv2. Estas anotaciones son de tonalidad global, sin modulación ni notas. No deducir acordes a partir de ellas.
+
+## Piano de concierto · MAESTRO y (n)ASAP
+Para investigación local no comercial usar [Matchmaker Benchmark Data](https://github.com/pymatchmaker/matchmaker-benchmark-data/tree/07f176614f2b00a3373e772ba684ba896ff44a41/asap), [CC BY-NC-SA 4.0](https://github.com/pymatchmaker/matchmaker-benchmark-data/blob/07f176614f2b00a3373e772ba684ba896ff44a41/asap/ATTRIBUTION.md). Se utilizaron los MP3 convertidos desde MAESTRO v2 de Hawthorne et al., *Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset* (ICLR 2019), con MIDI de interpretación de Foscarin et al., *ASAP* (ISMIR 2020), y Peter et al., *Automatic Note-Level Score-to-Performance Alignments in the ASAP Dataset* (TISMIR 2023, DOI 10.5334/tismir.149). El MIDI registra la ejecución. No procede del algoritmo evaluado. El final de la pulsación no equivale al fin de la resonancia del piano. No distribuir los datos ni sus derivados en la aplicación. Filosax se excluyó por las condiciones de acceso de su documentación y Bach10 por falta de una licencia suficientemente clara.
+
+Basta con los archivos audio/NOMBRE.mp3 y midi/NOMBRE.mid declarados en GROUPS de research/piano.py. Con el entorno de eventos de CLOUD.md, D absoluto fuera del proyecto y la revisión fijada en D/matchmaker-benchmark-data, preparar solo el grupo que corresponda. El programa valida la sincronía y no admite guardar las grabaciones en el repositorio.
+
+```sh
+D=$(realpath ../scratch)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+P="$D/bp/bin/python"
+"$P" research/piano.py "$D/matchmaker-benchmark-data/asap" "$D/piano" dev
+node research/piano.cjs "$D/piano/dev.json" dist/analyzer.js
+PYTHONPATH="$D/basic-pitch" "$P" research/piano.py --basic "$D/piano/dev.json"
+```
+
+Reemplazar dev por confirm solo tras fijar el candidato. Comparar dos códigos de motor pasando sus rutas seguidas al programa Node. El F1 completo usa noteCounts de acceptance.cjs, y el contraste ONNX usa mir_eval bajo las mismas tolerancias. El resultado de ninguno de estos diagnósticos constituye un manifiesto final.

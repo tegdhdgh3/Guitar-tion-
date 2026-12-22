@@ -139,3 +139,15 @@ Se conserva el promedio solo con oscilación local y rango limitado. Desarrollo 
 |Vocadito 1 A2|64|43,66 → 44,29|48,44 → 48,44|45,93 → 46,27|
 
 En la voz, 71 → 70 predicciones. F1 de inicio A1 58,46 → 60,47 y A2 59,26 → 59,70. Mismo cantante en ambas referencias, reutilizado como diagnóstico. El incremento de A2 se explica por una predicción menos sin ganar aciertos. No es validación independiente. Controles sin vibrato 410 y 917, 100 % antes y después. Los tres ejercicios cromáticos conservaron 16/16 notas cada uno.
+
+### Piano acústico · línea base 81ba57a
+Seis pares MAESTRO v2 y (n)ASAP de investigación local, 29 MiB de audio en total. Se midieron primero las tres tomas de desarrollo, 30 s cada una. Pico de flujo respecto a inicios MIDI de 0, −5 y −5 ms, respectivamente. Sin corrección de tiempos. F1 completo por nota y F1 de solo ataque en porcentaje. El pedal puede hacer audible una nota después del final de la pulsación de referencia.
+
+| Interpretación | Notas | Local completo / inicio | Basic Pitch ONNX completo / inicio |
+|---|---:|---:|---:|
+|Bach fuga BWV 858|147|17,09 / 30,77|57,05 / 89,93|
+|Bach preludio BWV 862|257|1,70 / 22,10|12,12 / 82,42|
+|Beethoven sonata 10-1|253|3,84 / 29,59|16,58 / 79,28|
+|Total|657|6,30 / 27,10|23,89 / 82,79|
+
+En 90 s de música se obtuvieron 295 notas locales (P 10,17 %, R 4,57 %) y 691 de Basic Pitch (P 23,30 %, R 24,51 %). Tiempos observados 0,96 y 10,57 s respectivamente, con rutas de lectura y carga distintas. Se mantiene Basic Pitch como contraste externo. La duración es un problema incluso cuando la altura y el ataque son correctos.
