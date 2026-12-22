@@ -1,0 +1,65 @@
+# Punto de recuperación 0.8.2
+La base recuperable es cd0f273ea752e899a75cad2c51690fa7e61b5936. Los motores están integrados en dist/analyzer.js. Las pruebas y mediciones se describen en TESTS.md y BENCHMARKS.md. Para reanudar, verificar la versión publicada y ejecutar las pruebas. El siguiente paso prioritario es crear un conjunto independiente de grabaciones reales anotadas. No existe una tarea persistente configurada en esta sesión.
+
+## Traspaso a Codex Cloud
+La copia portátil se exportó desde 9ed32d2b (v0.8.2). El historial completo sigue en el repositorio de Sites; en este nuevo repositorio, usar el archivo research/baselines/v0.8.1-analyzer.js para comparación histórica. No reemplazar la app de Sites sin publicación autorizada. Primero medir acceso real a GPU, RAM, CPU, paquetes y red; después recuperar baseline y mejorar con datos independientes. 
+
+## Cloud · migración y primer ciclo (reloj del contenedor UTC)
+- 18:15–18:17. main remoto b9cc44c, rama dev/cloud-audio. ZIP conservado, SHA-256 727eedfca3e485a4c1abf232a39c10cbfa85dfae016eec580fce5d3ea6dc3612. Importación f913696, README anterior en README.original.md. Revisión de nombres y patrones de claves, rutas y correos. Solo ejemplos locales, licencia tipográfica y código de PDF.js en las coincidencias revisadas. No se añadieron datos externos.
+- Usuario agent sin privilegios de root, escritura en el proyecto. Cuota CPU 2 núcleos, RAM 8 GiB sin swap, disco libre inicial 7,5 GiB. Sin GPU visible. Node 24.22.3, Python 3.12.14, FFmpeg 7.1.5, Chromium y Playwright, FluidSynth y TimGM6mb disponibles. Proxy restringido, GitHub y PyPI funcionan con permiso de red, Zenodo y dl.fbaipublicfiles.com devuelven 403. PID 1 tail. Sin garantía de proceso al dormir, sin tareas recurrentes ni servicios de pago.
+- 18:16–18:19. Base Node 10/10 (8,20 s), imagen y PDF 8/8 símbolos a dos escalas. Chromium requirió permiso para abrir loopback y falló por selector ambiguo. Se corrigió y pasó el flujo móvil. Reproducción histórica diverse 53,05 s con separación y styles 7,06 s sin separación. Protocolo y comparador f588514. Usar f913696 como referencia exacta.
+- 18:19–18:22. Primera variante monofónica cuadruplicaba FFT y prolongaba una nota 51 ms. Se mantuvo la FFT original, se midió la periodicidad cada 256 muestras y se añadió un control de energía local. Pruebas de melodía y límites superadas. Modelos externos y corpus fuera del repositorio, en ../scratch.
+
+## Recuperación del ciclo Cloud · PR #1 en borrador
+- 18:21–18:23 UTC. e061a14 ajusta límites del perfil extended. Coincidencia por duración 71,84 → 73,45 % en diverse y 85,59 → 86,76 % en styles. Regresión en convencionales de jazz de 0,12 puntos. Revisión contextual general y estilística sin sustituciones, desactivadas en producción. d696f22 verifica restauración sin red y limita la limpieza a cachés del producto.
+- 18:22–18:26. Se comprobó Basic Pitch en CPU y se aisló Spleeter en Python 3.11 con pesos verificados. 409108a incluye comparación y exportador. Tres híbridos con una única voz. Inferencia de Spleeter 20,51–32,60 s por caso frente a 0,94–4,57 s local. La voz mejora y el bajo empeora. Cuatro WAV de ejemplo importados y sincronizados sin conexión en Chromium. Quedan fuera de Git en ../scratch/output.
+- 18:25–18:27. Se rechazó el salto polifónico de 512 muestras. 12227eb conserva 1024 y controla energía en el centro. Nueva semilla 1527, F1 completo de tríadas 44,75 → 75,52 %, sin variación redondeada de F1 por cuadros en render 16–31. La voz real con dos anotaciones mejoró a 49,23 y 45,93 %. Detalle, fallos y comparaciones en BENCHMARKS.md.
+- 18:27–18:30. [PR #1](https://github.com/tegdhdgh3/Guitar-tion-/pull/1) en dev/cloud-audio. Última ejecución Node 12/12 en 8,08 s, incluida selección limitada a 120 s. Imagen/PDF y Chromium aprobados. Sin publicación de Sites ni modificación de main. Solo portal SSH. No hay ejecución autónoma persistente confirmada. Disco libre observado 3,6 GiB tras instalar y medir.
+- Reanudar con las tres comprobaciones de TESTS.md. Si se conserva ../scratch, reutilizar bp, sp, pretrained_models, mirdata, diverse, styles y newset. Si cambia la máquina, seguir research/CLOUD.md. Próximo experimento prioritario: verificar GuitarSet íntegro y su licencia, crear manifiesto con separación por pieza e intérprete y evaluar sobre el micrófono sin modificar el motor. El acceso directo a Zenodo está bloqueado. Si persiste, trabajar con una copia autorizada local o avanzar en la validación de referencias antes de medir. No puntuar los recortes de prueba de mirdata de GuitarSet (2 s, señal casi nula). Pendientes errores de octava, fuga entre pistas, latencia física y evaluación móvil real.
+
+## Segundo ciclo Cloud · continuación desde cd2dd01
+- 19:01–19:35 UTC. Tras interrupción y reconexión se confirmó el estado de la rama y se reutilizaron los archivos de investigación. Zenodo sigue fuera de la lista de acceso. Git LFS denegó la descarga de HUST_Solfege y sus finales de nota tampoco están anotados. Se localizaron fuentes públicas alternativas en GitHub. Ver TESTS.md.
+- 19:36–19:42. Se añadió la comprobación de aceptación con particiones, integridad, cobertura y emparejamiento uno a uno. Sin manifiesto independiente verificado, devuelve código 2. Se midieron 297 tomas de guitarra y se detectó el fallo de duración polifónica de madmom. Se probaron seis variantes con la guitarra 1 y se confirmó la elegida en la sala ruidosa. Pruebas Node 13/13 en 8,36 s. Persisten errores de tercera, síncopa y duración.
+- Siguiente experimento: caracterizar confusiones de pulso con subdivisiones y modulaciones conocidas, comprobar controles sin armonía. No usar JIM, madmom o las dos tomas de GuitarSet como evaluación final. No se han enviado archivos de usuarios a terceros.
+
+- 19:43–19:46. Respaldo remoto 8952fde en PR #1. Se probaron variantes de intensidad, autocorrelación, periodicidad local y soporte de compás. Confirmación sintética de pulso y compás mejoró manteniendo la segmentación armónica original. 14/14 pruebas en 10,18 s. Se midió una debilidad de modulación: al caer la confianza entre dos zonas estables se puede mostrar una tercera tonalidad global espuria. Siguiente paso: comprobar transiciones sin modificar el pulso ni la partitura.
+
+## Reanudación desde c3b5784
+- PR #1 abierto, base main b9cc44c y rama remota 8952fde. Cloud conservó el árbol y el commit local. El SHA-256 del parche coincide con el traspaso y git apply --reverse --check confirmó su contenido. Recuperación directa del árbol existente.
+- 15/15 pruebas Node en 9,82 s, imagen/PDF con 8 símbolos a dos escalas y Chromium con cuatro WAV, mezcla y restauración offline superados. Se conserva la revisión de caché 82c. Punto de recuperación con tempo, compás, modulación, interfaz y pruebas. La aceptación independiente sigue pendiente.
+- Verificados los cinco pesos de LV-Chordia frente al manifiesto SHA-256 y la instalación de PyTorch CPU. Próximo paso: ejecutar la comparación antes de decidir cualquier integración.
+
+## Ciclo 72f3ff9 · 17:02–17:09 UTC
+- GitHub confirmó 72f3ff9 en dev/cloud-audio. Se recuperaron cinco pesos verificados, se aisló PyTorch CPU 2.10 con carga restringida y se inició la comparación con LV-Chordia. 2.16 rechazó el contenedor antiguo. Zenodo sigue respondiendo 403 desde Cloud. Se obtuvieron metadatos públicos en GitHub.
+- 17:06–17:09. Tres variantes de voto polifónico. Se conserva la que exige unanimidad en ventanas cortas, sin mezclar evidencia a través del silencio. Mejoraron los cinco controles de eventos sintéticos y se mantuvieron las inversiones y el diagnóstico real. Caso pendiente de dos tríadas sinusoidales sin armónicos con ataques muy cortos que se omiten. Faltan grabaciones independientes.
+- 15/15 pruebas de Node en 36,08 s con inferencia concurrente, lectura de ocho símbolos a dos resoluciones y Chromium con cuatro pistas y restauración offline correctos. Nueva prueba de repetición staccato y caché 82d. Siguiente paso, finalizar comparación y verificar las referencias disponibles. Evaluador de aceptación sin manifiesto, código 2.
+
+### 17:10 UTC · LV-Chordia
+GitHub confirmó a97f8e4 en el PR #1. Finalizó la comparación de 309 entradas con dos vocabularios LV y extended. La diferencia favorable a LV en sala ruidosa fue 10,96 puntos de duración exacta. En las dos series sintéticas el acierto complejo de LV quedó en 8,59 y 2,05 %. Se descarta sustituir extended. Prueba reproducible en research/lv_compare.py. Siguiente paso, auditar referencias y evaluar la utilidad de patrones de transición sin cambios en producción.
+
+### 17:10–17:14 UTC · referencias y patrones
+- Confirmado 51d867c en el PR. Se incorporaron lectores y diagnósticos reproducibles de las cinco fuentes, con procedencia, permisos y límites en research/SOURCES.md. Dos pruebas de lectura correctas. Se descartó el ajuste de transiciones de ChoCo tras comparar en desarrollo, 0 cambios y 0 puntos de ganancia. No se incorporaron estadísticas musicales al producto.
+- La revisión 2 de Cloud abrió Zenodo. El servidor devolvió HTTP 403 por tráfico inusual de la red tanto en la API como en el ZIP. Se rechazó el HTML de 772 bytes. Queda localizar referencias sincronizadas mediante un catálogo autorizado, conservar la partición independiente y continuar las pruebas.
+
+### 17:15–17:18 UTC · monofonía
+- GitHub confirmó b7e981a. No se concedió acceso a las API de Hugging Face porque excede la configuración publicada de Cloud. No se recibió ningún archivo de esos servidores.
+- Se rechazaron dos variantes que degradaban la segunda anotación de la voz. Se conserva el suavizado acotado a oscilaciones, con ganancia de F1 en ambas referencias humanas y tres semillas nuevas. Repetido el diagnóstico sobre el código definitivo con resultados idénticos. Control cromático y de vibrato incorporado a tests/timing.test.cjs.
+- 15/15 Node en 10,13 s, dos pruebas de lectores, imagen/PDF y Chromium móvil con cuatro WAV y restauración sin conexión correctos. Caché 82e. Sin publicación estable. El evaluador oficial sigue en código 2 por falta de manifiesto con particiones reales e independientes. Próximos pasos, localizar canciones públicas con notas y acordes anotados y revisar duración de notas en piano sin perder pausas breves. Mantener Vocadito 1, JIM y datos de desarrollo fuera de aceptación.
+
+### 17:20–17:26 UTC · primeras referencias de concierto
+- Se recuperó el árbol limpio de 81ba57a. Localizadas seis interpretaciones reales, con licencias, atribución y reproducción descritas en research/SOURCES.md. El emparejamiento MP3/MIDI permitió medir 657 notas de desarrollo. Las otras tres interpretaciones están reservadas para confirmación, fuera de la aceptación.
+- Se comparó el motor con Basic Pitch ONNX en CPU. F1 de inicio 27,10 y 82,79 %, completo 6,30 y 23,89 %. Siguiente acción, finalizar pruebas de duración de las ventanas de voto polifónicas sin perder precisión en los controles de pausas y cuadros.
+
+### 17:26–17:27 UTC · descarte por regresión de cuadros
+- f229fa9 confirmado en GitHub. La cadencia doble con voto 5/11 perdió en dos de tres piezas de confirmación y en cuadros de acompañamiento. Sin cambios en dist. Basic Pitch obtuvo 30,79 % de eventos completos en confirmación, insuficiente para el objetivo. Se investigará la cadencia doble únicamente con evidencia de ataques densos o pausas breves repetidas. Las seis interpretaciones anteriores quedan en diagnóstico.
+
+### 17:27–17:29 UTC · segunda confirmación de piano
+- Se descartó usar cambios de energía espectral y pausas como indicador de densidad. Sin cambios de F1 en 852 notas de tres músicos adicionales. Siguiente hipótesis, medir directamente qué fracción de candidatos de altura desaparece al exigir cuatro cuadros de apoyo.
+
+### 17:29–17:31 UTC · control de falsos positivos
+- Se descartaron tres reglas por duración estimada tras las regresiones documentadas. Se preserva el código de audio de 81ba57a. Hay 12 pares de piano de unos 57 MiB en el espacio de investigación, nueve medidos y tres reservados en duration. No se han usado sus predicciones para guiar los cambios. La siguiente comparación debe distinguir el efecto del pedal y la resonancia del error de detección de ataque. Sin cambios en AGENTS.md, ACCEPTANCE.md ni en el evaluador oficial.
+- Verificación del punto de recuperación, 16/16 pruebas de Node en 16,84 s y 2/2 lectores. El evaluador oficial mantiene código 2 sin manifiesto congelado.
+
+### 17:31–17:35 UTC · generalización del piano
+- Confirmado 09ce0f9 en el PR. Se verificó Online AMT MIT por SHA-256 y se midió su retardo en una escala de control. Se incorporó Vienna 4×22 con cuatro interpretaciones externas al corpus de entrenamiento declarado. El F1 de inicio de Online AMT fue 88,01 % y el de eventos completos 6,85 %. Basic Pitch dio 18,01 % en eventos completos. Queda pendiente el 90 %.
+- Medición adicional del efecto del pedal, con pruebas de reataque, umbral de controlador y recorte al fragmento. Se mantienen los modelos externos fuera de dist. Próxima prueba, contrastar con evidencia de otro detector los finales de las notas con ataques coincidentes.

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9dfca"><meta name="description" content="Tu espacio personal de estudio musical y guitarra.">
+<title>Guitar-tion · Guitar Transcription App</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=82">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="brand-menu-wrap"><button class="mark brand-toggle" id="menuBtn" aria-label="Menú de Guitar-tion" aria-expanded="false" aria-controls="mainMenu">♪<span aria-hidden="true">⌄</span></button><div class="main-menu" id="mainMenu" hidden><button id="importBtn">＋ Importar audio</button><button id="scoreImportBtn">♩ Importar partitura</button><button id="studiesBtn">▤ Mis estudios</button><button id="installBtn">Instalar aplicación</button><button id="settingsBtn">⚙ Configuración</button></div></div><div><div class="brand-version-line"><h1>Guitar<span>-tion</span></h1><span class="app-version" aria-label="Versión 0.8.2">v0.8.2</span></div><small>GUITAR TRANSCRIPTION APP</small></div></div>
+</header>
+<main><div id="studyView">
+ <section class="project">
+  <div><div class="eyebrow" id="sourceTag">EJERCICIO ORIGINAL · DEMOSTRACIÓN</div><h2 id="trackTitle">Entre acordes</h2><p id="sourceInfo">Una frase con dominantes, tensiones y resolución.</p><span class="save-status" id="saveStatus" role="status" hidden></span></div>
+  <button class="subtle" id="demoBtn" hidden>Volver al ejercicio</button>
+ </section>
+ <div id="mixerPanel" class="mixer-access"><button id="openMixerMain" type="button"><span class="mix-access-icon" aria-hidden="true">♫</span><span><strong>Mezclador de pistas</strong><small id="mixAccessInfo">3 pistas del ejercicio</small></span><span class="chev" aria-hidden="true">›</span></button></div>
+ <section id="transport" class="transport">
+  <div class="facts"><div><small>Tempo</small><strong id="bpm">100 BPM</strong></div><div><small>Tonalidad</small><strong id="key">C mayor</strong></div><div><small>Métrica</small><strong id="meter">4/4</strong></div></div>
+  <div class="transportControls">
+   <div class="play-group"><button class="round small" id="back" aria-label="Retroceder un evento">⏮</button><button class="round main" id="play" aria-label="Reproducir">▶</button><button class="round small" id="next" aria-label="Avanzar un evento">⏭</button></div>
+   <div class="play-options"><label>Velocidad <select id="speed"><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select></label><button class="subtle" id="loop" aria-pressed="false" title="Activar repetición A–B">A–B</button></div>
+  </div>
+  <div class="timeline" id="timeline"><div class="timeline-track" id="timelineTrack"><div id="beatBlocks"></div><input type="range" id="seek" min="0" max="19.2" step=".01" value="0" aria-label="Posición de reproducción"></div></div>
+  <div class="timeline-bottom"><span id="elapsed">0:00.0</span><label class="zoom">Zoom <input type="range" min="1" max="5" value="1" id="zoom" aria-label="Zoom de la línea de tiempo"></label><span id="duration">0:19.2</span></div>
+  <div class="loop-settings" id="loopSettings" hidden><button id="markA">Marcar A</button><span id="aTime">0:00.0</span><button id="markB">Marcar B</button><span id="bTime">0:19.2</span></div>
+ </section>
+ <div id="studyStatus" class="study-status" role="status" hidden></div>
+ <button id="openOriginalScore" class="subtle" hidden>Ver partitura original</button>
+ <section class="panel progression" id="progressionPanel">
+  <div class="panel-heading progression-heading"><div class="progression-title"><h3>Progresión</h3><span class="current-chord" id="currentChord">Dm7</span></div><button id="pinProgression" class="pin-control" type="button" aria-pressed="true" title="Mantener la progresión visible al desplazarte"><span class="pin-symbol" aria-hidden="true"></span><span id="pinText">Fija</span></button></div>
+  <div id="chords" class="chords"></div>
+ </section>
+ <div id="workspace" class="workspace">
+  <div class="music-area">
+   <section id="practiceToolbar" class="practice-toolbar" aria-label="Controles de estudio">
+    <div class="quick-transport"><button class="round small" id="scoreBack" aria-label="Retroceder en la partitura">⏮</button><button class="round main" id="scorePlay" aria-label="Reproducir en la partitura">▶</button><button class="round small" id="scoreNext" aria-label="Avanzar en la partitura">⏭</button></div>
+    <div id="practiceFretControls" class="practice-fret-controls">
+     <div class="segments"><button id="harmonic" class="active" aria-pressed="true">Armónico</button><button id="melodic" aria-pressed="false">Melódico</button></div>
+     <label class="select-label"><select id="position" aria-label="Digitación"><option value="easy">Cómoda</option><option value="fixed">Posición fija</option><option value="estimate">Interpretación estimada*</option></select></label>
+     <div id="fixedLabel" class="fixed-control" hidden><div class="clip-header"><strong>Región fija</strong><span id="fixedValue">3–9</span></div><div class="dual-range" id="fixedRange" aria-label="Seleccionar rango de trastes"></div><div class="range-labels"><span>0</span><span>12</span></div></div>
+    </div>
+    <p id="positionHint" class="hint" hidden>*Digitación de referencia, no extraída de una grabación.</p>
+   </section>
+   <section class="panel" id="scorePanel">
+    <div class="panel-heading"><div><h3>Pentagrama</h3><small id="scoreVoice">Melodía · clave de sol</small></div><span class="pill" id="noteLabel">F / ♭3</span></div>
+    <div class="notation"><canvas id="scoreCanvas" aria-label="Partitura sincronizada"></canvas></div>
+   </section>
+   <section class="panel" id="tabPanel" hidden>
+    <div class="panel-heading"><h3>Tablatura</h3><small>Digitación sugerida</small></div><canvas id="tabCanvas" aria-label="Tablatura sincronizada"></canvas>
+   </section>
+   <section class="panel" id="fretPanel">
+    <div class="panel-heading"><h3>Diapasón</h3><span id="fretRange" class="position-label">Trastes 3–9</span></div>
+    <div id="fretboard" class="fretboard" aria-label="Diapasón de guitarra"></div>
+    <div class="legend" id="fretLegend"><span><i class="root"></i>Raíz</span><span><i class="tone"></i>Acorde</span><span><i class="extension"></i>Extensión</span><span><i class="alteration"></i>Alteración</span><span><i class="approach"></i>Nota de paso / aproximación</span></div>
+    <div class="analysis-line"><span id="eventLabel"></span><span id="eventDetail"></span></div>
+   </section>
+
+  </div>
+ </div>
+
+ </div>
+ <section id="mixerScreen" hidden aria-label="Mezclador de pistas">
+  <div class="mix-heading"><button class="subtle" id="backStudy" aria-label="Volver al estudio">‹ Estudio</button><div><h2>Mezclador</h2><small id="mixProjectTitle">Entre acordes</small></div></div>
+  <section class="panel mix-player">
+   <div class="mix-facts"><span id="mixBpm">100 BPM</span><span id="mixKey">C mayor</span><span id="mixMeter">4/4</span></div>
+   <div class="mix-transport"><button class="round small" id="mixBack" aria-label="Retroceder cinco segundos">⏪</button><button class="round main" id="mixPlay" aria-label="Reproducir">▶</button><button class="round small" id="mixNext" aria-label="Avanzar cinco segundos">⏩</button><label>Velocidad<select id="mixSpeed"><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select></label></div>
+   <input type="range" id="mixSeek" min="0" max="19.2" step=".01" aria-label="Posición de reproducción"><div class="mix-time"><span id="mixElapsed">0:00.0</span><span id="mixDuration">0:19.2</span></div>
+  </section>
+  <section id="localNotice" class="panel analysis-card" hidden>
+   <div class="panel-heading"><div><h3>Análisis armónico completo</h3><small id="analysisStatus" role="status">Pendiente</small></div><button id="cancelAnalysis" class="subtle" hidden>Cancelar</button></div>
+   <p id="analysisSummary" class="hint">Tempo, métrica, tonalidad y acordes de toda la grabación.</p>
+   <div id="analysisProgress" class="analysis-progress" hidden><progress id="analysisMeter" max="100" value="0" aria-label="Progreso del análisis"></progress><span id="analysisPercent">0%</span></div>
+   <button id="editChord" class="subtle" type="button" disabled>Corregir acorde</button>
+   <label for="harmonyProfile">Perfil de acordes</label>
+   <select id="harmonyProfile"><option value="extended">Multigénero · 20 tipos de acorde</option><option value="classic">Jazz, bossa y tango · anterior</option><option value="mix">Básico</option></select>
+   <p class="hint">Si aparecen extensiones inesperadas, prueba el perfil básico y vuelve a analizar. Tu transcripción se conserva.</p>
+   <button id="runAnalysis" class="subtle" type="button">Analizar canción completa</button>
+  </section>
+  <section class="panel mix-track-panel">
+   <div class="panel-heading"><div><h3>Pistas de audio</h3><small id="mixTrackCount">3 pistas independientes</small></div></div>
+   <div class="segments mix-source-toggle" id="mixSourceToggle" hidden><button id="mixSourceOriginal" type="button" aria-pressed="true">Original</button><button id="mixSourceLayers" type="button" aria-pressed="false">Capas</button><button id="mixSourceStems" type="button" aria-pressed="false">Importadas</button></div>
+   <div id="tracks"></div>
+   <div id="stemControls" hidden><div class="stem-add"><label for="stemUpload" class="upload-label">Añadir una pista de instrumento</label><input id="stemUpload" class="native-upload" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.aac,.opus"></div><p class="hint" id="stemHint">La IA local estima cuatro capas en mono. La melodía y el acompañamiento pueden incluir varios instrumentos o voces. Puede escucharse algo de una capa en otra. También puedes añadir pistas aisladas.</p></div>
+   <p class="hint mix-help">M · silenciar &nbsp;·&nbsp; S · escuchar en solo</p>
+   <p id="mixStatus" class="mix-status" role="status" hidden></p>
+  </section>
+  <section class="panel mix-transcription">
+    <h3>Transcribir a guitarra</h3>
+    <div class="clip-editor" id="clipEditor" hidden>
+     <div class="clip-header"><strong>Intervalo de transcripción</strong><span id="clipLength">1:00 / 2:00</span></div>
+     <div id="clipRange" class="dual-range" aria-label="Seleccionar fragmento de hasta dos minutos"></div>
+     <div class="range-labels"><span id="clipFrom">0:00</span><span id="clipTo">1:00</span><span id="clipTotal">0:00</span></div>
+     <div class="clip-actions"><button id="clipHere" class="subtle">Desde posición actual</button><button id="clipNext" class="subtle">Siguiente intervalo ›</button></div>
+    </div>
+    <label for="mixTarget">Pista para partitura y diapasón</label><select id="mixTarget"></select><label for="voices" id="voicesLabel">Notas a detectar</label><select id="voices"><option value="poly">Simultáneas · IA local</option><option value="melody">Una melodía</option></select><p class="hint" id="mixTargetHint">Elige la pista que quieres estudiar.</p>
+    <div class="analysis-progress" id="mixProgress" hidden><progress id="mixProgressBar" max="100" value="0"></progress><span id="mixProgressText">0%</span><button id="mixCancel" class="subtle">Cancelar</button></div>
+    <button class="primary-btn" id="mixTranscribe">Generar partitura y diapasón</button>
+  </section>
+ </section>
+ <footer><span>Guitar-tion · v0.8.2</span><span>Estudio y análisis local · beta</span></footer>
+</main>
+<button id="floatPlay" class="floating" hidden aria-label="Reproducir">▶</button>
+<dialog id="importDialog"><div class="dialog-header"><h2>Importar audio</h2><button class="icon" data-close="importDialog" aria-label="Cerrar">×</button></div><p>Analiza la canción completa. Después elige un fragmento de hasta dos minutos para transcribir a guitarra.</p><label class="upload-label" for="upload">Archivo de audio</label><input id="upload" class="native-upload" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus,.webm"><p id="importStatus" class="hint" role="status">MP3, WAV y formatos compatibles · hasta 40 MB y 10 min por archivo.</p><div class="import-examples"><button id="exampleAudio" class="subtle example-audio">Probar mezcla de ejemplo</button><button id="exampleMelody" class="subtle example-audio">Probar melodía aislada</button></div><details class="import-help"><summary>¿No se abre el selector?</summary><p>Abre Guitar-tion en Chrome o en Safari desde el menú de la aplicación, y toca el control de archivo. También puedes arrastrar un archivo aquí desde un ordenador.</p></details></dialog>
+<dialog id="chordDialog" aria-labelledby="editTitle">
+ <div class="dialog-header"><h2 id="editTitle">Corregir acorde</h2><button class="icon" data-close="chordDialog" aria-label="Cerrar">×</button></div>
+ <p id="editTimes"></p>
+ <label class="choice">Raíz<select id="editRoot"></select></label>
+ <label class="choice">Tipo<select id="editShape"></select></label>
+ <label class="choice">Bajo<select id="editBass"></select></label>
+ <button class="primary-btn" id="saveChord">Guardar en este tramo</button>
+ <button class="subtle" id="undoChord">Volver a la estimación</button>
+</dialog>
+<dialog id="settingsDialog"><div class="dialog-header"><h2>Configuración</h2><button class="icon" data-close="settingsDialog" aria-label="Cerrar">×</button></div><h3>Paneles visibles</h3><div id="panelChoices"></div><label class="choice pin-choice">Mantener progresión fija<input type="checkbox" id="pinPreference" checked></label><label class="choice">Leyenda de colores e intervalos<input type="checkbox" id="legendPreference" checked></label><label class="choice">Estimar tempo y tonalidad por sección<input type="checkbox" id="sectionPreference"></label><label class="choice">Sonido del diapasón<input type="checkbox" id="soundPreference" checked></label><button data-close="settingsDialog" class="primary-btn">Listo</button></dialog>
+<dialog id="scoreImportDialog" class="score-import-dialog">
+ <div class="dialog-header"><div><h2>Leer partitura</h2><small>Foto, imagen o PDF · reconocimiento beta</small></div><button class="icon" data-close="scoreImportDialog" aria-label="Cerrar">×</button></div>
+ <p>Usa una partitura impresa en clave de sol, recta y nítida. Detecta cabezas de nota negras; revisa las notas, alteraciones y duraciones.</p>
+ <div class="score-inputs"><label class="upload-label" for="scoreFile">Imagen o PDF</label><input class="native-upload" id="scoreFile" type="file" accept="image/*,.pdf,application/pdf"><label class="upload-label" for="scoreCamera">Tomar foto</label><input class="native-upload" id="scoreCamera" type="file" accept="image/*" capture="environment"><button class="subtle" id="scoreExample">Probar partitura de ejemplo</button></div>
+ <div class="score-pager" id="scorePager" hidden><button id="pagePrev" class="subtle" aria-label="Página anterior">‹</button><span id="pageNumber">1 / 1</span><button id="pageNext" class="subtle" aria-label="Página siguiente">›</button></div>
+ <div id="scorePreviewWrap" hidden><canvas id="scorePreview" aria-label="Imagen de partitura con notas detectadas"></canvas><div class="preview-actions"><button id="rotateScore" class="subtle">Girar 90°</button><button id="detectScore" class="primary-btn">Detectar notas</button></div></div>
+ <p id="omrStatus" class="hint" role="status">Selecciona una imagen o un PDF.</p>
+ <div id="scoreReview" hidden><h3>Revisar notas</h3><p class="hint">Elige altura y duración (negras por defecto). Puedes corregir, añadir o quitar notas.</p>
+ <div class="score-review-settings"><label>Tempo <input id="scoreBpm" type="number" min="40" max="240" value="100"></label><label class="score-guitar"><input id="guitarWritten" type="checkbox" checked> Original escrito para guitarra (suena una octava abajo)</label></div>
+ <div id="noteReviewList" class="note-review-list"></div><button id="addScoreNote" class="subtle">＋ Añadir nota</button><button id="applyScore" class="primary-btn">Abrir en Guitar-tion</button></div>
+</dialog>
+<dialog id="studiesDialog"><div class="dialog-header"><h2>Mis estudios</h2><button class="icon" data-close="studiesDialog" aria-label="Cerrar">×</button></div><p>Guardados en este dispositivo. No se sincronizan entre navegadores.</p><div id="studiesList" class="studies-list"></div><p class="hint" id="studiesStatus" role="status"></p></dialog>
+<dialog id="installDialog"><div class="dialog-header"><h2>Instalar Guitar-tion</h2><button class="icon" data-close="installDialog" aria-label="Cerrar">×</button></div><p>Guitar-tion es una app web instalable. No requiere descargar un APK.</p><button id="nativeInstall" class="primary-btn" hidden>Instalar en este dispositivo</button><ol class="install-steps"><li>Abre esta página en Chrome, fuera del visor de ChatGPT.</li><li>Toca los tres puntos del navegador.</li><li>Elige <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</li></ol><p class="hint" id="installStatus">Una vez instalada, ábrela desde el icono de Guitar-tion.</p></dialog>
+<script src="ranges.js?v=82" defer></script><script src="omr.js?v=82" defer></script><script src="studies.js?v=82" defer></script><script src="notation.js?v=82" defer></script><script src="mixer.js?v=82c" defer></script><script src="app.js?v=82e" defer></script><script src="score-ui.js?v=82" defer></script>
+</body></html>

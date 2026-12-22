@@ -1,0 +1,8 @@
+# Límites conocidos
+El procesamiento móvil local usa 12 kHz mono, máximo 40 MB y 10 minutos. Las cuatro capas son aproximaciones por función, no pistas de cada instrumento. Demucs y Basic Pitch no se incluyen. No se dispone aquí de pesos de esos modelos ni GPU NVIDIA. La separación puede mezclar guitarra, voz y piano. La etiqueta de aproximación se basa en duración y resolución de semitono. Las estimaciones de sección usan ventanas de hasta 16 s cada 4 s. La base rítmica escrita sigue siendo global. La detección automática no cubre todas las oncenas, sustituciones, articulaciones ni disposiciones exactas.
+El editor cambia un segmento existente. Los estudios dependen de IndexedDB en el mismo navegador y origen, sujetos a cuota y limpieza de datos. Las fotos y PDF requieren revisión manual. Pruebas sobre CPU y DOM simulado. Falta comprobar dispositivos físicos y cachés antiguos.
+
+## Actualización Cloud
+La limitación de GPU sigue vigente. Basic Pitch ONNX y Spleeter se ejecutaron fuera de la app, en CPU. Spleeter exporta otras fuentes, bajo, batería y voz. No extrae guitarra independiente. No se ha evaluado la continuidad audible entre bloques, la licencia de redistribución de pesos ni el coste en un móvil. El mezclador conserva sus estimaciones y admite importar los WAV. Sin entrenamiento adicional.
+
+Vocadito 1 es una sola voz. Su reutilización en tres mezclas híbridas no produce tres cantantes independientes. Las pruebas de acordes y polifonía siguen siendo sintéticas y comparten timbres con datos históricos. No hay demostración del objetivo del 90 %. La comparación contextual fue inconclusa. Los ensayos de interfaz usan Chromium emulado, sin medida física de latencia ni garantía de persistencia tras limpieza del navegador.

@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict");
+const {rhythm,writtenPitch}=require("../dist/notation.js");
+assert.equal(rhythm(.25).flags,2);
+assert.equal(rhythm(.49).flags,1);
+assert.equal(rhythm(.75).dot,true);
+assert.equal(rhythm(1).hollow,undefined);
+assert.equal(rhythm(1.5).dot,true);
+assert.equal(rhythm(2).hollow,true);
+assert.equal(rhythm(4).whole,true);
+assert.equal(writtenPitch(52,"E").staffStep,0);
+assert.equal(writtenPitch(53,"F").staffStep,1);
+assert.equal(writtenPitch(59,"C♭").staffStep,5);
+console.log("Rhythmic values, written guitar octave and C-flat spelling passed.");

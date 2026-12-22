@@ -1,0 +1,21 @@
+# Umbral de aceptación y validación musical contextual
+
+El usuario ha fijado un mínimo aceptable de **90 % o más**. Las metas anteriores de 85 % y 70 % quedan sustituidas; las mediciones de versiones anteriores permanecen como historial. Las cifras de aceptación deben provenir de conjuntos representativos de grabaciones reales anotadas, independientes de ajuste y selección de modelos.
+
+## Cómo interpretar el umbral
+- Acordes: medir duración correctamente etiquetada por raíz y calidad completa (incluidas extensiones), sobre acordes convencionales y complejos por separado, y por familia de estilos. Puntuar inversiones por separado donde existan referencias fiables. Las etiquetas desconocidas en segmentos anotados cuentan como desaciertos; comunicar cobertura, precisión y casos ambiguos.
+- Notas: medir precisión, exhaustividad y F1 de eventos con altura MIDI, inicio y duración, con tolerancias publicadas antes de probar, distinguiendo monofonía y polifonía. Meta mínima 90 % en las métricas primarias. Registrar octavas y errores de adaptación a guitarra aparte.
+- Tonalidad, tempo y métrica: objetivos mínimos del 90 % sobre las piezas o tramos anotados, con tolerancias explícitas, incertidumbre y evaluación de modulaciones. No inferir el género únicamente de los acordes ya estimados.
+- Separación: no anunciar un porcentaje genérico de pureza. Medir SI-SDR y mejora frente a la mezcla, interferencia y artefactos sobre pistas de referencia reales; evaluar también transcripción de las capas y utilidad para tocar. Definir umbrales específicos comparando motores y acordar con el usuario las pruebas de audición. No reemplazar métricas objetivas con impresiones.
+- Mostrar resultados por grupo, no esconder debilidades mediante promedios globales. Distinguir exactitud medida de confianza individual estimada. Comunicar límites cuando una pieza sea ambigua, un género desconocido o falten referencias; no garantizar 90 % para cada grabación arbitraria.
+- Conservar particiones de entrenamiento/desarrollo/prueba por pieza y artista. Congelar la prueba antes de ajustar. Reportar número de piezas y dispersión/intervalos de incertidumbre. Probar acordes atípicos, cambios rápidos, inversiones, notas ajenas a la tonalidad, modulaciones, estilos híbridos y piezas sin armonía clara.
+
+## Diseño por etapas
+1. Primera pasada acústica sin supuestos de género: notas, bajo, candidatos armónicos, límites temporales, incertidumbre.
+2. Estimar estilo(s), métrica, tonalidad local, secciones, instrumentación y patrones de ritmo/armonía a partir de toda la grabación. El estilo es una hipótesis probabilística; si es ambiguo o desconocido, reducir o anular su influencia.
+3. Utilizar modelos o catálogos de relaciones musicales aprendidos de fuentes y datos legales, entre ellos cadencias, progresiones, conducción de voces, sustituciones, patrón de acompañamiento y funciones armónicas. No requerir una consulta web por pieza; durante el desarrollo investigar y entrenar/validar el conocimiento reutilizable. Permitir estilos híbridos, tonalidades cambiantes y repertorio no funcional.
+4. Reordenar candidatos en tramos ambiguos usando evidencia acústica, coherencia temporal y contexto. Una transición típica jamás debe prevalecer sobre evidencia fuerte de notas reales. No borrar disonancias, cambios breves reales ni extensiones por ser atípicos.
+5. Reanalizar el tramo original y capas separadas cuando ayuden, con resolución adecuada. Conservar hipótesis alternativas y la evidencia que motivó una corrección. No tratar una separación imperfecta como una segunda fuente independiente.
+6. Evaluar motor acústico solo, acústico con contexto general y acústico con contexto estilístico, utilizando exactamente las mismas referencias fuera de entrenamiento. Medir si mejora reconocimiento, cuánto cuesta y si provoca errores con progresiones inhabituales; restringir o desactivar influencia que cause regresiones. El usuario podrá conservar un análisis sin inferencia contextual si resulta útil.
+
+Referencias para investigación: Korzeniowski y Widmer, Improved Chord Recognition by Combining Duration and Harmonic Language Models (ISMIR 2018, https://arxiv.org/abs/1808.05335); MIREX Audio Chord Estimation, https://www.music-ir.org/mirex/wiki/2025%3AAudio_Chord_Estimation.
