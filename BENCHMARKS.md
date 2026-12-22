@@ -97,3 +97,23 @@ MIDI nativo, eventos completos, porcentajes. Síntesis con events.py --poly, emp
 |32179 confirmación|168|80,51 → 88,24|56,55 → 80,36|66,43 → 84,11|
 
 Las otras dos reglas de voto dieron F1 84,77/87,84 y 81,61/85,52 en desarrollo. F1 medio por cuadros de 50 ms en newset 0–15 de 85,46 a 85,62 %, 16–31 de 88,88 a 88,90 %. Inversiones difíciles 33 sin cambio en 92,70 %. Piano real de madmom, 0 aciertos completos entre 9 predicciones y 8 referencias en ambas versiones. Los ataques muy cortos sin armónicos aún pueden desaparecer. La prueba aporta evidencia sobre pausas en síntesis, insuficiente para aceptar polifonía en grabaciones reales.
+
+### LV-Chordia · cinco modelos CPU frente a extended de 72f3ff9
+Acierto por tiempo en porcentaje, con las calidades convencionales y complejas separadas. 3,32 s de carga Python y verificación. Tiempos de pared orientativos con otros procesos concurrentes, incluyendo lectura y remuestreo de LV, sin conversión de los WAV de entrada. El motor local recibe directamente PCM.
+
+| Datos | Perfil | Conv. | Complejos | Exacto | Raíz | Cobertura | s |
+|---|---|---:|---:|---:|---:|---:|---:|
+|diverse 137,09 s|local|88,11|85,06|86,71|93,32|99,62|2,86|
+| |submission|84,30|8,59|49,62|97,42|99,91|13,88|
+| |full|84,30|8,59|49,62|97,42|99,91|16,08|
+|styles 149,09 s|local|81,60|90,43|87,10|93,77|100|2,74|
+| |submission|87,86|2,05|34,38|93,49|99,92|17,81|
+| |full|85,67|2,05|33,56|93,81|99,92|17,24|
+|JIM desarrollo 197|local|85,76|—|85,76|93,35|98,08|6,12|
+| |submission|92,55|—|92,55|95,61|96,22|74,64|
+| |full|92,55|—|92,55|95,61|96,23|77,87|
+|JIM sala ruidosa 100|local|83,48|—|83,48|92,61|99,73|2,83|
+| |submission|94,44|—|94,44|98,59|98,59|19,72|
+| |full|94,44|—|94,44|98,59|98,59|25,79|
+
+JIM contiene tomas aisladas de diez tríadas, sin cobertura de extensiones. Las dos series de seis arreglos son sintéticas y de desarrollo. El sufijo se compara literalmente tras normalizar equivalencias Harte explícitas. La raíz puede acertarse aun cuando falten extensiones. No se garantizan independencia respecto del entrenamiento de LV ni generalización a canciones. Se mantiene extended en la aplicación.

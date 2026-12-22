@@ -88,3 +88,16 @@ STEM_DIR="$D/demo-stems" node tests/mixer.browser.cjs
 ```
 
 El comparador híbrido usa el WAV mono de Vocadito 1, ajusta su desviación a 0,045 y recorta las fuentes a la duración compartida. Imprime SI-SDR de la mezcla y las dos mejoras en dB por fuente. La entrada de Spleeter se duplica en estéreo a 44,1 kHz y las salidas vuelven a mono a 12 kHz. Las cifras no describen su rendimiento con estéreo original.
+
+### Comparar LV-Chordia en CPU
+Usar Python 3.12 aislado con torch 2.10.0+cpu del índice CPU oficial, numpy 2.5.5, soundfile 0.14.0, librosa 1.0.1, pretty-midi 0.2.11.post0 y pydub 0.25.1. El código y los cinco pesos se leen desde [openmirlab/lv-chordia](https://github.com/openmirlab/lv-chordia/tree/91f77c5f829cf5839b7a28af84728153eebd7a53), revisión MIT fijada fuera de Git. Conservar los hashes declarados en config/checkpoints.toml. La lectura se restringe a pesos. PyTorch 2.16 rechazó el formato antiguo en ese modo. Evitar la carga sin restricciones.
+
+Tras preparar diverse, styles, jim-dev y jim-val según TESTS.md, definir D como ruta absoluta de trabajo. En Cloud se usó la carpeta lv-torch para aislar la versión CPU del resto del entorno. Puede omitirse si el entorno ya contiene 2.10.0+cpu.
+
+```sh
+D=$(realpath ../scratch)
+PYTHONPATH="$D/lv-torch:$D/lv-chordia" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 "$D/lv-env/bin/python" research/lv_compare.py "$D"
+```
+
+Se puede añadir un grupo al final para repetir solo ese diagnóstico. El programa verifica los cinco SHA-256 y los PCM de JIM, genera WAV flotantes temporales y analiza los mismos datos con el código local. No entrega audio ni predicciones al evaluador de aceptación.
