@@ -40,3 +40,33 @@ for(const [i,e] of attacks.entries()){
  assert.ok(Math.abs(e.start-spans[i][0])<=.05);
  assert.ok(Math.abs(e.end-spans[i][1])<=.05);
 }
+
+// A continuous, oscillating fundamental should not create a chromatic pickup.
+const vibrato=new Float32Array(2*sr);
+let phase=0;
+for(let i=2400;i<21120;i++){
+ const m=57+.82*Math.sin(2*Math.PI*5*i/sr);
+ phase+=2*Math.PI*440*2**((m-69)/12)/sr;
+ vibrato[i]=.14*(Math.sin(phase)+.4*Math.sin(phase*2)+.2*Math.sin(phase*3));
+}
+const sustained=analyze(vibrato,sr,"melody").events.filter(e=>e.midi!==null);
+assert.deepEqual(sustained.map(e=>e.midi),[57]);
+assert.ok(Math.abs(sustained[0].start-.2)<=.05);
+assert.ok(Math.abs(sustained[0].end-1.76)<=.05);
+
+// Real semitone steps must survive even with no gap at the transition.
+const chromatic=[55,56,57,56,55,54,55,56,57,58,59,60,61,62,63,62];
+for(const seconds of [.12,.16,.25]){
+ const x=new Float32Array(sr*(.5+chromatic.length*seconds));
+ let angle=0;
+ for(const [i,m] of chromatic.entries())for(let j=0;j<sr*seconds;j++){
+  angle+=2*Math.PI*440*2**((m-69)/12)/sr;
+  x[Math.round(sr*(.2+i*seconds))+j]=.2*(Math.sin(angle)+.35*Math.sin(2*angle));
+ }
+ const run=analyze(x,sr,"melody").events.filter(e=>e.midi!==null);
+ assert.deepEqual(run.map(e=>e.midi),chromatic);
+ for(const [i,e] of run.entries()){
+  assert.ok(Math.abs(e.start-(.2+i*seconds))<=.05);
+  assert.ok(Math.abs(e.end-(.2+(i+1)*seconds))<=.05);
+ }
+}

@@ -124,3 +124,18 @@ JIM contiene tomas aisladas de diez tríadas, sin cobertura de extensiones. Las 
 - MedleyDB, cuatro curvas MELODY2 con 60.584 cuadros y 29 fuentes descritas. FMAK, 5.489 identificadores únicos y 24 combinaciones de tónica y modo, 2.812 mayores y 2.677 menores. Solo se comprobó la lectura.
 - ChoCo, 1.111 etiquetas de audio y 482 numerales de partitura aparte. Entre cambios de raíz contiguos, el desplazamiento de cinco semitonos fue 68/183 en Isophonics, 98/343 en Billboard y 177/311 en JAAH. El de siete fue 58/183, 151/343 y 39/311. Tres piezas por colección no caracterizan géneros completos.
 - Cuatro comparaciones en las mismas 12 piezas sintéticas, sin contexto, con contexto general, estilístico y con frecuencias de ChoCo. Cero sustituciones en los tres tratamientos. Exactitud 86,71 % en diverse y 87,10 % en styles en los cuatro casos. Jazz 90,43 %, bossa 83,77 % y tango 87,87 %. Sin ganancia demostrada, no se activan los patrones ni se relajan los controles acústicos.
+
+### Vibrato y transcripción monofónica frente a b7e981a
+En 662/663/664, F1 completo de base 81,30/73,13/85,50 %. Promedio local de radio 2 dio 91,53/91,80/98,39 y radio 3 dio 98,28/98,36/100. Radio 4 dio 100 en las tres. Este último logró 98,31/98,39/100 en 667–669, pero bajó Vocadito A2 de 45,93 a 44,78 %. Al conservar la altura ante saltos amplios, 711–713 pasaron de 82,09/83,82/67,65 a 100/98,44/98,33, con A2 en 43,61 %. Ambas variantes se descartaron.
+
+Se conserva el promedio solo con oscilación local y rango limitado. Desarrollo 91,53/82,81/96,77 %. Confirmación y diagnóstico humano en porcentaje.
+
+| Control | Referencias | P antes → después | R antes → después | F1 antes → después |
+|---|---:|---:|---:|---:|
+|831 sintético|62|75,36 → 96,77|83,87 → 96,77|79,39 → 96,77|
+|832 sintético|61|79,71 → 98,36|90,16 → 98,36|84,62 → 98,36|
+|833 sintético|64|79,71 → 93,85|85,94 → 95,31|82,71 → 94,57|
+|Vocadito 1 A1|59|45,07 → 47,14|54,24 → 55,93|49,23 → 51,16|
+|Vocadito 1 A2|64|43,66 → 44,29|48,44 → 48,44|45,93 → 46,27|
+
+En la voz, 71 → 70 predicciones. F1 de inicio A1 58,46 → 60,47 y A2 59,26 → 59,70. Mismo cantante en ambas referencias, reutilizado como diagnóstico. El incremento de A2 se explica por una predicción menos sin ganar aciertos. No es validación independiente. Controles sin vibrato 410 y 917, 100 % antes y después. Los tres ejercicios cromáticos conservaron 16/16 notas cada uno.

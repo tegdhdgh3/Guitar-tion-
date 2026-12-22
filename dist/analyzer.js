@@ -259,8 +259,25 @@ function pitchAt(samples,center,sr){
  if(max<.68)return null;
  for(let j=minLag+1;j<=maxLag;j++)if(corr[j]>=corr[j-1]&&corr[j]>=corr[j+1]&&corr[j]>=Math.max(.66,max*.88)){
   const den=corr[j-1]-2*corr[j]+corr[j+1],delta=den<-.000001?clamp(.5*(corr[j-1]-corr[j+1])/den,-.5,.5):0,f=rate/(j+delta);
-  const midi=Math.round(69+12*Math.log2(f/440));if(midi<31||midi>88)return null;return {midi,certainty:corr[j]};
+  const pitch=69+12*Math.log2(f/440),midi=Math.round(pitch);if(midi<31||midi>88)return null;return {midi,pitch,certainty:corr[j]};
  }return null;
+}
+function stabilizeVibrato(pitchFrames){
+ // Smooth vibrato in semitones before quantization. Stop at gaps and large jumps.
+ for(let i=0;i<pitchFrames.length;i++){
+  const frame=pitchFrames[i];if(!frame)continue;
+  let total=frame.pitch,count=1,low=frame.pitch,high=frame.pitch,up=false,down=false;
+  for(const direction of [-1,1])for(let j=1;j<=4;j++){
+   const near=pitchFrames[i+j*direction];
+   if(!near||Math.abs(near.pitch-frame.pitch)>1.5)break;
+   const change=direction*(near.pitch-pitchFrames[i+(j-1)*direction].pitch);
+   if(change>=.1)up=true;
+   if(change<=-.1)down=true;
+   low=Math.min(low,near.pitch);high=Math.max(high,near.pitch);
+   total+=near.pitch;count++;
+  }
+  if(up&&down&&high-low<=1.75)frame.midi=Math.round(total/count);
+ }
 }
 function mergeRuns(frames,hop,duration,kind){
  const groups=[];
@@ -595,6 +612,7 @@ function analyze(samples,sr,mode,progress=()=>{},review=null){
  if(mode==="poly")refineNotes(pitchFrames,features);
  let events=mode==="poly"?polyEvents(pitchFrames,step,duration,polyActive):[];
  if(mode==="melody"){
+  stabilizeVibrato(pitchFrames);
   for(let i=1;i<pitchFrames.length-1;i++)if(pitchFrames[i-1]?.midi===pitchFrames[i+1]?.midi&&pitchFrames[i]?.midi!==pitchFrames[i-1]?.midi)pitchFrames[i]=pitchFrames[i-1];
   events=mergeRuns(pitchFrames,pitchHop/sr,duration,"pitch");
   // Keep silence explicit; single-frame pitch flickers are not transcribed as notes.
