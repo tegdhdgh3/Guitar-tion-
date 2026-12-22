@@ -13,7 +13,7 @@ function prepareLayers(samples){
   cancelRunning(false);renderTracks();mixStatus("No se pudieron separar las capas. Se conservan el audio y los acordes.");saveStudy()
  }
  try{
-  analysisWorker=new Worker("./analyzer.js?v=82b");
+  analysisWorker=new Worker("./analyzer.js?v=82c");
   analysisWorker.onerror=fail;
   analysisWorker.onmessage=({data:m})=>{
    if(id!==analysisRun)return;

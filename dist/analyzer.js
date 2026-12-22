@@ -466,6 +466,42 @@ function annotateNinths(chords,frames,step){
   }
  }
 }
+// Resolve short gaps between reliable keys from the local spectrum. The
+// global key can lie between two tonal centers and create a false modulation.
+function localKeyTimeline(raw,chroma,step,globalKey){
+ const anchors=raw.map((r,i)=>r.key&&[raw[i-1],raw[i+1]].some(n=>n?.key?.name===r.key.name)?r.key:null);
+ const timeline=[{start:0,key:anchors[0]?.name??globalKey?.name}];
+ const add=(start,key)=>{
+  if(timeline[timeline.length-1].key!==key)timeline.push({start,key});
+ };
+ function strength(start,end,key){
+  const hist=new Float64Array(12);
+  for(let t=Math.max(0,Math.ceil(start/step));t<chroma.length&&t*step<end;t++)
+   for(let k=0;k<12;k++)hist[k]+=chroma[t][k];
+  return tonalCorrelation(hist,key.minor?MINOR:MAJOR,key.root);
+ }
+ let last=-1;
+ for(let i=0;i<anchors.length;i++){
+  const b=anchors[i];
+  if(!b)continue;
+  const a=anchors[last];
+  if(!a||i-last>3){
+   if(a)add(raw[last+1].start,globalKey?.name);
+   add(raw[i].start,b.name);
+  }else if(a.name!==b.name){
+   const lo=raw[last].start,hi=Math.min(raw[i].start+4,(chroma.length-1)*step-.25);
+   let best=-Infinity,cut=(lo+hi)/2;
+   for(let t=lo;t<=hi;t+=.25){
+    const score=strength(t-8,t,a)+strength(t,t+8,b)+.35*(strength(t-4,t,a)+strength(t,t+4,b));
+    if(score>best){best=score;cut=t}
+   }
+   add(cut,b.name);
+  }
+  last=i;
+ }
+ if(last>=0&&last+1<anchors.length)add(raw[last+1].start,globalKey?.name);
+ return timeline;
+}
 // Overlapping 16-second estimates. Require agreement across adjacent windows
 // before displaying a local change. Leave the global score grid unchanged.
 function sectionMap(samples,sr,chroma,step,tempo,key){
@@ -477,15 +513,21 @@ function sectionMap(samples,sr,chroma,step,tempo,key){
   for(let i=Math.ceil(lo/step);i<Math.min(chroma.length,Math.ceil(hi/step));i++)
    for(let j=0;j<12;j++)hist[j]+=chroma[i][j];
   const k=estimateKey(Array.from(hist)),p=estimateTempo(samples.subarray(lo*sr,hi*sr),sr);
-  raw.push({start,key:k?.certainty==="moderada"?k.name:null,bpm:p?.certainty==="moderada"?p.bpm:null});
+  raw.push({start,key:k?.certainty==="moderada"?k:null,bpm:p?.certainty==="moderada"?p.bpm:null});
  }
- return raw.map((a,i)=>{
+ const pulses=raw.map((a,i)=>{
   const near=[raw[i-1],raw[i+1]].filter(Boolean);
-  const localKey=a.key&&near.some(b=>b.key===a.key)?a.key:key?.name;
   const steady=a.bpm&&near.some(b=>b.bpm&&Math.abs(b.bpm-a.bpm)<=3);
   const ratio=a.bpm/tempo?.bpm;
   const localTempo=steady&&(!tempo||(ratio>.68&&ratio<1.48&&Math.abs(a.bpm-tempo.bpm)>3))?a.bpm:tempo?.bpm;
-  return {start:a.start,key:localKey,bpm:localTempo};
+  return {start:a.start,bpm:localTempo};
+ });
+ const keys=localKeyTimeline(raw,chroma,step,key);
+ const times=new Set([...pulses,...keys].map(x=>x.start));
+ let i=0;
+ return [...times].sort((a,b)=>a-b).map(start=>{
+  while(keys[i+1]?.start<=start)i++;
+  return {start,key:keys[i].key,bpm:pulses[Math.floor(start/4)].bpm};
  });
 }
 function analyze(samples,sr,mode,progress=()=>{},review=null){

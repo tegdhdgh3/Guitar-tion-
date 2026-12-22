@@ -363,11 +363,22 @@ function renderChords(idx){
  $("chords").innerHTML=list.slice(first,first+4).map((b,i)=>'<button class="chord '+(first+i===bidx?'active ':'')+(b.sub?'sub ':'')+(local&&b.certainty==="baja"?"uncertain":"")+'" data-bar="'+(first+i)+'" aria-label="Ir a '+(b.root===null?"segmento sin acorde":b.displayName||b.name)+'">'+(b.root===null?"—":b.displayName||b.name)+'<small>'+(local?timeText(b.start):b.func)+'</small></button>').join("");
  $("chords").querySelectorAll("button").forEach(b=>b.onclick=()=>seek(local?list[+b.dataset.bar].start:+b.dataset.bar*beat*4));
 }
+// Key transitions may fall between regular tempo updates. Older studies
+// without explicit starts retain the original four-second spacing.
+function sectionAt(sections,t){
+ let lo=0,hi=sections.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>>1;
+  if((sections[mid].start??mid*4)<=t)lo=mid+1;
+  else hi=mid;
+ }
+ return sections[lo-1];
+}
 function render(force=false){
  $("elapsed").textContent=timeText(pos);$("duration").textContent=timeText(length());$("seek").value=pos;
  if(zoom>1&&playing){const t=$("timeline"),sc=(pos/Math.max(length(),.01))*$("timelineTrack").scrollWidth; if(sc<t.scrollLeft+12||sc>t.scrollLeft+t.clientWidth-15)t.scrollLeft=sc-t.clientWidth/2}
  if(local&&harmonyResult?.sections?.length){
-  const part=prefs.sections?harmonyResult.sections[Math.floor(pos/4)]:null;
+  const part=prefs.sections?sectionAt(harmonyResult.sections,pos):null;
   const bpm=part?.bpm??harmonyResult.tempo?.bpm,key=part?.key??harmonyResult.key?.name;
   for(const [name,value] of [["bpm",bpm?"≈ "+bpm+" BPM":"No fiable"],["key",key?"≈ "+key:"No fiable"],["mixBpm",bpm?"≈ "+bpm+" BPM":"No fiable"],["mixKey",key?"≈ "+key:"No fiable"]]){
    if($(name).textContent!==value)$(name).textContent=value;
@@ -590,7 +601,7 @@ async function startAnalysis(kind="mix",target=null){
   analysisProgress(6,kind==="mix"?"Preparando audio completo…":"Preparando intervalo…");
   const mono=await offline.startRendering();if(id!==analysisRun)return;
   const samples=new Float32Array(mono.getChannelData(0));
-  analysisWorker=new Worker("./analyzer.js?v=82b");
+  analysisWorker=new Worker("./analyzer.js?v=82c");
   analysisWorker.onmessage=e=>{if(id!==analysisRun)return;const m=e.data;if(m.type==="progress")analysisProgress(m.progress,m.message);else if(m.type==="result"){
    if(kind==="mix"){if(harmonyResult?.edits?.length)applyCorrections(m.result,harmonyResult.edits);m.result.fullSong=true;m.result.engineVersion=82}
    else{m.result.mode="melody";m.result.polyphonic=engine==="poly";m.result.trackName=target?.name||"Audio original";m.result.trackId=target?.id||"original"}

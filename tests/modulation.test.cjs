@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {passage}=require("../research/modulations.cjs");
+const {analyze}=require("../dist/analyzer");
+const {sections}=analyze(passage(0,2,23,false),12000,"extended");
+assert.equal(sections[0].start,0);
+assert.equal(sections[0].key,"C mayor");
+assert.equal(sections.at(-1).key,"D mayor");
+const changes=sections.filter((part,i)=>i&&sections[i-1].key!==part.key);
+assert.equal(changes.length,1);
+assert.ok(Math.abs(changes[0].start-23)<=1);
+for(let i=1;i<sections.length;i++)assert.ok(sections[i].start>sections[i-1].start);
+for(let t=0;t<48;t+=4)assert.ok(sections.some(s=>s.start===t));

@@ -19,11 +19,12 @@ function passage(root,change,at,minor){
  }
  return x;
 }
-for(const file of process.argv.slice(2)){
+module.exports={passage};
+if(require.main===module)for(const file of process.argv.slice(2)){
  const engine=require(path.resolve(file));
  let correct=0,stable=0,n=0,falseChanges=0,total=[0,0,0];
  const roots=process.env.CONFIRM?[1,4,8]:[0,5,10];
- for(const root of roots)for(const minor of [false,true])for(const [delta,at] of [[0,24],[2,23],[7,25]]){
+ for(const root of roots)for(const minor of [false,true])for(const [delta,at] of (process.env.CONFIRM?[[0,24],[2,22],[7,26]]:[[0,24],[2,23],[7,25]])){
   const key=t=>names[(root+(t>=at?delta:0))%12]+(minor?" menor":" mayor");
   const x=passage(root,delta,at,minor);
   const r=engine.analyze(x,sr,"extended");

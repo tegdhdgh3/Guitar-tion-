@@ -23,3 +23,8 @@ La copia portátil se exportó desde 9ed32d2b (v0.8.2). El historial completo si
 - Siguiente experimento: caracterizar confusiones de pulso con subdivisiones y modulaciones conocidas, comprobar controles sin armonía. No usar JIM, madmom o las dos tomas de GuitarSet como evaluación final. No se han enviado archivos de usuarios a terceros.
 
 - 19:43–19:46. Respaldo remoto 8952fde en PR #1. Se probaron variantes de intensidad, autocorrelación, periodicidad local y soporte de compás. Confirmación sintética de pulso y compás mejoró manteniendo la segmentación armónica original. 14/14 pruebas en 10,18 s. Se midió una debilidad de modulación: al caer la confianza entre dos zonas estables se puede mostrar una tercera tonalidad global espuria. Siguiente paso: comprobar transiciones sin modificar el pulso ni la partitura.
+
+## Reanudación desde c3b5784
+- PR #1 abierto, base main b9cc44c y rama remota 8952fde. Cloud conservó el árbol y el commit local. El SHA-256 del parche coincide con el traspaso y git apply --reverse --check confirmó su contenido. Recuperación directa del árbol existente.
+- 15/15 pruebas Node en 9,82 s, imagen/PDF con 8 símbolos a dos escalas y Chromium con cuatro WAV, mezcla y restauración offline superados. Se conserva la revisión de caché 82c. Punto de recuperación con tempo, compás, modulación, interfaz y pruebas. La aceptación independiente sigue pendiente.
+- Verificados los cinco pesos de LV-Chordia frente al manifiesto SHA-256 y la instalación de PyTorch CPU. Próximo paso: ejecutar la comparación antes de decidir cualquier integración.

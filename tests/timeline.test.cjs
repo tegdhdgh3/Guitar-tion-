@@ -79,3 +79,8 @@ assert.equal(run('check.chords[1].extensions[0]'),3);
 assert.equal(run('JSON.stringify(check.chords.map(c=>[c.start,c.end]))'),'[[0,1],[1,3],[3,5]]');
 run('applyCorrections(check,[])');
 assert.equal(run('check.chords===check.originalChords'),true);
+run('const variableSections=[{start:0,key:"C"},{start:2.25,key:"D"},{start:4,key:"D",bpm:94}]');
+assert.equal(run("sectionAt(variableSections,2.249).key"),"C");
+assert.equal(run("sectionAt(variableSections,2.25).key"),"D");
+assert.equal(run("sectionAt(variableSections,4).bpm"),94);
+assert.equal(run("sectionAt([{key:1},{key:2}],4).key"),2);
