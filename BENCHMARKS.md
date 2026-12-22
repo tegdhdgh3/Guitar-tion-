@@ -84,3 +84,16 @@ Se descartó ponderar por intensidad de ataque, que en tres variantes perdió to
 
 ### Modulación y marcas temporales
 Se comparó c3b5784 con el ajuste de transiciones por correlación de cromas a ambos lados de cada cambio. En desarrollo, F1 de cambios 20 → 75 %. En confirmación sintética de 18 piezas, exactitud local por segundos 94,44 → 98,61 %, 6/6 tonalidades globales correctas en piezas estables y cero cambios espurios en esos controles. En las otras 12 piezas había 12 cambios. Antes se predijeron 18 y ninguno coincidió en nueva tonalidad y tiempo ±1 s. Ahora se predijeron 12 y coincidieron 6 (P/R/F1 50 %). Ejecutar CONFIRM=1 node research/modulations.cjs con las rutas de ambos motores.
+
+### Silencios entre ataques polifónicos · base 72f3ff9
+MIDI nativo, eventos completos, porcentajes. Síntesis con events.py --poly, emparejamiento de research/acceptance.cjs. Se restringe la votación de siete cuadros al tramo activo contiguo y se requieren entre dos y cuatro votos. No se cambian la FFT ni la red.
+
+| Semilla | Notas | P antes → después | R antes → después | F1 antes → después |
+|---|---:|---:|---:|---:|
+|410 desarrollo|153|77,59 → 89,29|58,82 → 81,70|66,91 → 85,32|
+|917 desarrollo|150|82,35 → 90,91|65,33 → 86,67|72,86 → 88,74|
+|32177 confirmación|159|81,89 → 90,00|65,41 → 84,91|72,73 → 87,38|
+|32178 confirmación|156|69,16 → 91,22|47,44 → 86,54|56,27 → 88,82|
+|32179 confirmación|168|80,51 → 88,24|56,55 → 80,36|66,43 → 84,11|
+
+Las otras dos reglas de voto dieron F1 84,77/87,84 y 81,61/85,52 en desarrollo. F1 medio por cuadros de 50 ms en newset 0–15 de 85,46 a 85,62 %, 16–31 de 88,88 a 88,90 %. Inversiones difíciles 33 sin cambio en 92,70 %. Piano real de madmom, 0 aciertos completos entre 9 predicciones y 8 referencias en ambas versiones. Los ataques muy cortos sin armónicos aún pueden desaparecer. La prueba aporta evidencia sobre pausas en síntesis, insuficiente para aceptar polifonía en grabaciones reales.

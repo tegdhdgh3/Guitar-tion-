@@ -291,13 +291,18 @@ function fundamentals(peaks,poly=false){
  for(const p of candidates.sort((a,b)=>b.a-a.a))if(!picked.has(p.m)&&picked.size<6)picked.set(p.m,p);
  return [...picked.values()];
 }
-function polyEvents(frames,step,duration){
+function polyEvents(frames,step,duration,active){
  const out=[];
  for(let i=0;i<frames.length;i++){
   const counts=new Map();
-  for(let j=Math.max(0,i-3);j<=Math.min(frames.length-1,i+3);j++)
+  // A rest breaks the vote. Short attacks need two to three agreeing frames.
+  let left=i,right=i;
+  while(left>Math.max(0,i-3)&&active[left-1])left--;
+  while(right<Math.min(frames.length-1,i+3)&&active[right+1])right++;
+  const support=clamp(right-left+1,2,4);
+  for(let j=left;active[i]&&j<=right;j++)
    for(const p of frames[j])counts.set(p.m,(counts.get(p.m)||0)+1);
-  const detected=[...counts].filter(([,n])=>n>=4).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([m])=>m).sort((a,b)=>a-b);
+  const detected=[...counts].filter(([,n])=>n>=support).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([m])=>m).sort((a,b)=>a-b);
   const pitches=[...new Set(detected.map(m=>m<40?m+12:m>76?m-12:m))].sort((a,b)=>a-b);
   const start=Math.max(0,(i-.5)*step),end=Math.min(duration,(i+.5)*step);
   if(start>=end)continue;
@@ -535,7 +540,7 @@ function analyze(samples,sr,mode,progress=()=>{},review=null){
  const duration=samples.length/sr;if(duration<.5)throw new Error("El audio debe durar al menos medio segundo.");
  const n=mode==="mix"?8192:4096,hop=1024,step=hop/sr,pitchHop=mode==="melody"?256:hop,fft=fftPlan(n),re=new Float64Array(n),im=new Float64Array(n),mag=new Float64Array(n/2),window=new Float64Array(n);
  for(let j=0;j<n;j++)window[j]=.5-.5*Math.cos(2*Math.PI*j/(n-1));
- const count=Math.ceil(samples.length/hop)+1,chromaFrames=[],pitchFrames=[],allHist=new Float64Array(12),bassFrames=[],lowest=[],noteFrames=[],features=[];
+ const count=Math.ceil(samples.length/hop)+1,chromaFrames=[],pitchFrames=[],polyActive=[],allHist=new Float64Array(12),bassFrames=[],lowest=[],noteFrames=[],features=[];
  for(let k=0;k<count;k++){
   const center=k*hop,first=center-n/2,chrom=new Float64Array(12),low=new Float64Array(12);let rms=0;const peaks=[];
   for(let j=0;j<n;j++){const x=samples[first+j]||0;re[j]=x*window[j];im[j]=0;rms+=x*x}
@@ -557,7 +562,8 @@ function analyze(samples,sr,mode,progress=()=>{},review=null){
   }
   if(mode==="poly"){
    if(features.length===k)features.push(new Float32Array(533));
-   pitchFrames.push(activeCenter(samples,center,.0015)?fundamentals(peaks,true):[]);
+   polyActive.push(activeCenter(samples,center,.0015));
+   pitchFrames.push(polyActive[k]?fundamentals(peaks,true):[]);
   }
   if(mode==="mix"){
    if(extended)extended.push(peaks.length?spectrumNotes(mag,sr):new Float32Array(60));
@@ -587,7 +593,7 @@ function analyze(samples,sr,mode,progress=()=>{},review=null){
   else for(const c of chords)if(c.tones.some(d=>d>11)){c.extensions=c.tones.filter(d=>d>11).map(d=>d%12);c.tones=c.tones.map(d=>d%12);c.ninth=c.extensions.includes(2)}
  }
  if(mode==="poly")refineNotes(pitchFrames,features);
- let events=mode==="poly"?polyEvents(pitchFrames,step,duration):[];
+ let events=mode==="poly"?polyEvents(pitchFrames,step,duration,polyActive):[];
  if(mode==="melody"){
   for(let i=1;i<pitchFrames.length-1;i++)if(pitchFrames[i-1]?.midi===pitchFrames[i+1]?.midi&&pitchFrames[i]?.midi!==pitchFrames[i-1]?.midi)pitchFrames[i]=pitchFrames[i-1];
   events=mergeRuns(pitchFrames,pitchHop/sr,duration,"pitch");
